@@ -1,0 +1,710 @@
+"""
+NUSADATA Lexer — Tokenizer
+
+Modul ini bertanggung jawab untuk mengubah source code NUSADATA (.nds)
+menjadi aliran token yang dapat diproses oleh parser.
+
+Pipeline transpilasi:
+    Source Code (.nds) → [Lexer] → Tokens → [Parser] → AST → [Codegen] → Python
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import Enum, auto
+from pathlib import Path
+
+
+class TokenType(Enum):
+    """Tipe token yang dikenali oleh NUSADATA."""
+
+    # === Keyword Inti ===
+    PUNYA = auto()          # Variabel declaration: punya
+    KONSTANTA = auto()      # Constant: konstanta
+    AKSI = auto()           # Function: aksi
+    BENTUK = auto()         # Class: bentuk
+    DARI = auto()           # from/dari
+    SAMPAI = auto()         # to/sampai
+    STEP = auto()           # step
+
+    # === Keyword Kondisi ===
+    KALO = auto()           # if
+    KALO_GAK = auto()       # else
+    ATAU_KALO = auto()      # elif
+
+    # === Keyword Loop ===
+    ULANG = auto()          # loop
+    SETIAP = auto()         # for each
+    DALAM = auto()          # in
+    STOP = auto()           # break
+    LANJUT = auto()         # continue
+
+    # === Keyword Fungsi ===
+    BALIKIN = auto()        # return
+
+    # === Keyword Data I/O ===
+    MASUKIN = auto()        # import/read data
+    KELUARIN = auto()       # export data
+    SIMPEN = auto()         # save
+    BUKA = auto()           # load/open
+    AMBIL = auto()          # fetch from API
+    KIRIM = auto()          # send to API
+    PAKAI = auto()          # pakai (used in visualization options)
+
+    # === Keyword Operasi Data ===
+    SARING = auto()         # filter
+    URUTIN = auto()         # sort
+    KELOMPOKIN = auto()     # group by
+    GABUNGIN = auto()       # merge
+    PISAHIN = auto()        # split
+    ANALISISIN = auto()     # analyze
+    RANGKUM = auto()        # aggregate
+    PUTAR = auto()          # pivot
+    LELEH = auto()          # melt
+
+    # === Keyword Visualisasi ===
+    GAMBARRIN = auto()      # visualize/plot
+
+    # === Keyword ML ===
+    LATIHIN = auto()        # train model
+    TEBABAKIN = auto()      # predict
+
+    # === Keyword Cleaning ===
+    BERSIHIN = auto()       # clean data
+    YANG_KOSONG = auto()    # missing values
+    YANG_DUPLIKAT = auto()  # duplicates
+
+    # === Keyword Database ===
+    SAMBUNG = auto()        # connect
+    TANYA = auto()          # query database
+    TAMPILIN = auto()       # print/tampil output
+    PUTUS = auto()          # disconnect
+
+    # === Keyword Boolean & Null ===
+    BENER = auto()          # True
+    SALAH = auto()          # False
+    KOSONG = auto()         # Null/None
+
+    # === Keyword Error Handling ===
+    COBA = auto()           # try
+    TANGKAP = auto()        # catch
+    AKHIRNYA = auto()       # finally
+    LEMPAR = auto()         # raise
+
+    # === Keyword Lainnya ===
+    PAKE = auto()           # import module
+    PAKE_PYTHON = auto()    # import Python module
+    SEBAGAI = auto()        # as (alias)
+
+    # === Keyword Lanjutan (Upgrade v2) ===
+    UNTUK = auto()          # untuk (list comprehension)
+    PASTIKAN = auto()       # assert/validasi
+    CATAT = auto()          # logging
+    COCOKKAN = auto()       # match/case
+    JENIS = auto()          # jenis (type)
+    SECARA = auto()         # secara (modifier)
+    PAKAI_CTX = auto()      # context manager
+    SEBAGAI_CTX = auto()    # as (context)
+    HASILKAN = auto()       # yield (generator)
+    APA_AJA = auto()        # wildcard _
+    BERUBAH = auto()        # mutable flag
+    MATI = auto()            # freeze/unmutable flag
+    HIDUP = auto()          # active/enable
+    SEMUA = auto()          # all
+    ADA = auto()            # exists
+    APA = auto()            # what/any
+    GLOBAL = auto()         # global variable
+    NONLOKAL = auto()       # nonlocal variable
+
+    # === Konversi Tipe ===
+    KONVERT_ANGKA = auto()      # angka()
+    KONVERT_TEKS = auto()       # teks()
+    KONVERT_DESIMAL = auto()    # desimal()
+    KONVERT_BENER_DARI = auto() # bener_dari()
+    KONVERT_DAFTAR = auto()     # daftar()
+    PANJANG = auto()            # len()
+    SEKARANG = auto()           # now()
+    FORMAT_RUPIAH = auto()      # format_rupiah()
+
+    # === Operator Logika ===
+    DAN = auto()            # AND
+    ATAU = auto()           # OR
+    BUKAN = auto()          # NOT
+
+    # === Tipe Data ===
+    INTEGER = auto()        # 42
+    FLOAT = auto()          # 3.14
+    STRING_DQ = auto()      # "hello" (double quote)
+    STRING_SQ = auto()      # 'hello' (single quote)
+    IDENTIFIER = auto()     # nama_variabel
+
+    # === Operator Simbol ===
+    PLUS = auto()           # +
+    MINUS = auto()          # -
+    STAR = auto()           # *
+    SLASH = auto()          # /
+    PERCENT = auto()        # %
+    POWER = auto()          # **
+    EQ = auto()             # ==
+    NEQ = auto()            # !=
+    GT = auto()             # >
+    LT = auto()             # <
+    GTE = auto()            # >=
+    LTE = auto()            # <=
+    PLUS_EQ = auto()        # +=
+    MINUS_EQ = auto()       # -=
+    STAR_EQ = auto()        # *=
+    SLASH_EQ = auto()       # /=
+    PERCENT_EQ = auto()     # %=
+    POWER_EQ = auto()       # **=
+    ASSIGN = auto()         # =
+
+    # === Delimiter ===
+    COLON = auto()          # :
+    COMMA = auto()          # ,
+    DOT = auto()            # .
+    LPAREN = auto()         # (
+    RPAREN = auto()         # )
+    LBRACKET = auto()       # [
+    RBRACKET = auto()       # ]
+    LBRACE = auto()         # {
+    RBRACE = auto()         # }
+    ARROW = auto()          # ->
+    QUESTION = auto()       # ? (ternary operator)
+    COLON_EQ = auto()       # := (walrus operator)
+    AT = auto()             # @ (decorator)
+
+    # === Struktur ===
+    NEWLINE = auto()        # \n
+    INDENT = auto()         # indentation increase
+    DEDENT = auto()         # indentation decrease
+
+    # === EOF ===
+    EOF = auto()
+
+
+@dataclass(frozen=True)
+class Token:
+    """Representasi satu token dari source code NUSADATA."""
+
+    type: TokenType
+    value: str
+    line: int
+    column: int
+
+    def __repr__(self) -> str:
+        return f"Token({self.type.name}, {self.value!r}, L{self.line}:{self.column})"
+
+
+# =============================================================================
+# Keyword Mapping: string → TokenType (diurutkan dari yang terpanjang)
+# =============================================================================
+
+_KEYWORDS: dict[str, TokenType] = {
+    # === Keyword Data Spesifik ===
+    "masukin": TokenType.MASUKIN,
+    "keluarin": TokenType.KELUARIN,
+    "kelompokin": TokenType.KELOMPOKIN,
+    "gambarrin": TokenType.GAMBARRIN,
+    "gabungin": TokenType.GABUNGIN,
+    "bersihin": TokenType.BERSIHIN,
+    "analisisin": TokenType.ANALISISIN,
+    "yang_duplikat": TokenType.YANG_DUPLIKAT,
+    "yang_kosong": TokenType.YANG_KOSONG,
+    "pakai": TokenType.PAKAI,
+    "pake_python": TokenType.PAKE_PYTHON,
+    "format_rupiah": TokenType.FORMAT_RUPIAH,
+    "bener_dari": TokenType.KONVERT_BENER_DARI,
+    # === Keyword Kondisi ===
+    "atau_kalo": TokenType.ATAU_KALO,
+    "kalo_gak": TokenType.KALO_GAK,
+    # === Keyword ML & Cleaning ===
+    "latihin": TokenType.LATIHIN,
+    "tebakin": TokenType.TEBABAKIN,
+    "pisahin": TokenType.PISAHIN,
+    # === Keyword Database & I/O ===
+    "sambung": TokenType.SAMBUNG,
+    "akhirnya": TokenType.AKHIRNYA,
+    "tangkap": TokenType.TANGKAP,
+    "sekarang": TokenType.SEKARANG,
+    "setiap": TokenType.SETIAP,
+    "lempar": TokenType.LEMPAR,
+    "rangkum": TokenType.RANGKUM,
+    "urutin": TokenType.URUTIN,
+    "saring": TokenType.SARING,
+    "panjang": TokenType.PANJANG,
+    "balikin": TokenType.BALIKIN,
+    "tampilin": TokenType.TAMPILIN,
+    "simpen": TokenType.SIMPEN,
+    "tanya": TokenType.TANYA,
+    # === Keyword Inti ===
+    "konstanta": TokenType.KONSTANTA,
+    "punya": TokenType.PUNYA,
+    "bentuk": TokenType.BENTUK,
+    "sampai": TokenType.SAMPAI,
+    "ulang": TokenType.ULANG,
+    "lanjut": TokenType.LANJUT,
+    "bukan": TokenType.BUKAN,
+    "salah": TokenType.SALAH,
+    "bener": TokenType.BENER,
+    "kosong": TokenType.KOSONG,
+    "kirim": TokenType.KIRIM,
+    "ambil": TokenType.AMBIL,
+    "putar": TokenType.PUTAR,
+    "leleh": TokenType.LELEH,
+    "putus": TokenType.PUTUS,
+    "buka": TokenType.BUKA,
+    "pake": TokenType.PAKE,
+    "dari": TokenType.DARI,
+    "kalo": TokenType.KALO,
+    "kalau": TokenType.KALO,
+    "aksi": TokenType.AKSI,
+    "teks": TokenType.KONVERT_TEKS,
+    "angka": TokenType.KONVERT_ANGKA,
+    "desimal": TokenType.KONVERT_DESIMAL,
+    "daftar": TokenType.KONVERT_DAFTAR,
+    "dan": TokenType.DAN,
+    "atau": TokenType.ATAU,
+    "step": TokenType.STEP,
+    "dalam": TokenType.DALAM,
+    "coba": TokenType.COBA,
+    "stop": TokenType.STOP,
+    "sebagai": TokenType.SEBAGAI,
+    # === Keyword Upgrade v2 ===
+    "untuk": TokenType.UNTUK,
+    "pastikan": TokenType.PASTIKAN,
+    "catat": TokenType.CATAT,
+    "jenis": TokenType.JENIS,
+    "secara": TokenType.SECARA,
+    "cocokkan": TokenType.COCOKKAN,
+    "hasilkan": TokenType.HASILKAN,
+    "apa_aja": TokenType.APA_AJA,
+    "berubah": TokenType.BERUBAH,
+    "mati": TokenType.MATI,
+    "hidup": TokenType.HIDUP,
+    "semua": TokenType.SEMUA,
+    "ada": TokenType.ADA,
+    "apa": TokenType.APA,
+    "pakai_ctx": TokenType.PAKAI_CTX,
+    "sebagai_ctx": TokenType.SEBAGAI_CTX,
+    "global": TokenType.GLOBAL,
+    "nonlokal": TokenType.NONLOKAL,
+}
+
+
+# =============================================================================
+# Tokenizer
+# =============================================================================
+
+class LexerError(Exception):
+    """Error yang terjadi saat proses tokenisasi."""
+
+    def __init__(self, message: str, line: int, column: int, filename: str = "<stdin>") -> None:
+        self.line = line
+        self.column = column
+        self.filename = filename
+        super().__init__(message)
+
+    def friendly_message(self) -> str:
+        """Generate error message ramah pengguna ala NUSADATA."""
+        return (
+            f"┌─────────────────────────────────────────────────────┐\n"
+            f"│  ❌  Lexer Error di {self.filename}:{self.line}:{self.column}\n"
+            f"│                                                     │\n"
+            f"│  {self.args[0]}\n"
+            f"│                                                     │\n"
+            f"│  💡 Cek ejaan kode kamu ya! 😊                      │\n"
+            f"└─────────────────────────────────────────────────────┘"
+        )
+
+
+class NusaLexer:
+    """
+    Tokenizer untuk bahasa NUSADATA.
+
+    Mengubah source code NUSADATA menjadi aliran token
+    yang dapat diproses oleh parser.
+
+    Fitur:
+    - Mengenali semua keyword NUSADATA (60+)
+    - Handle indentasi Python-style (INDENT/DEDENT)
+    - Komentar satu baris (//) dan multi baris (/* */)
+    - String dengan escape sequences
+    - Operator aritmatika, perbandingan, assignment
+    - Error handling ramah pengguna
+
+    Contoh penggunaan:
+        lexer = NusaLexer()
+        tokens = lexer.tokenize('tampilin "Halo, Dunia!"')
+    """
+
+    def tokenize(self, source: str, filename: str = "<stdin>") -> list[Token]:
+        """
+        Tokenize source code NUSADATA menjadi list token.
+
+        Args:
+            source: Source code NUSADATA
+            filename: Nama file (untuk error messages)
+
+        Returns:
+            List Token yang sudah ter-tokenize
+
+        Raises:
+            LexerError: Jika ada karakter atau syntax yang tidak dikenali
+        """
+        tokens: list[Token] = []
+        lines = source.split("\n")
+
+        # Pre-process: remove multi-line comments first
+        cleaned = []
+        in_ml_comment = False
+        for line in lines:
+            if in_ml_comment:
+                end = line.find("*/")
+                if end >= 0:
+                    line = line[end + 2:]
+                    in_ml_comment = False
+                else:
+                    cleaned.append("")
+                    continue
+            # Remove multi-line comment blocks
+            while "/*" in line:
+                start = line.find("/*")
+                end = line.find("*/", start + 2)
+                if end >= 0:
+                    line = line[:start] + line[end + 2:]
+                else:
+                    line = line[:start]
+                    in_ml_comment = True
+                    break
+            cleaned.append(line)
+        lines = cleaned
+
+        # Pre-process: handle line continuations and strip inline comments
+        processed_lines: list[str] = []
+        for line in lines:
+            # Remove single-line comments (//)
+            in_string = False
+            string_char = ""
+            comment_pos = -1
+            i = 0
+            while i < len(line):
+                ch = line[i]
+                if in_string:
+                    if ch == "\\":
+                        i += 2
+                        continue
+                    if ch == string_char:
+                        in_string = False
+                else:
+                    if ch in ('"', "'"):
+                        in_string = True
+                        string_char = ch
+                    elif ch == "/" and i + 1 < len(line) and line[i + 1] == "/":
+                        comment_pos = i
+                        break
+                i += 1
+            if comment_pos >= 0:
+                line = line[:comment_pos]
+            processed_lines.append(line)
+
+        # Tokenize each line
+        line_num = 0
+        indent_stack: list[int] = [0]
+        pending_newline = False
+
+        for line_idx, line in enumerate(processed_lines):
+            line_num = line_idx + 1
+
+            # Calculate indentation
+            stripped = line.lstrip(" \t")
+            if stripped == "":
+                # Empty line - skip but track for potential dedent
+                continue
+
+            indent = len(line) - len(stripped)
+            col = 1
+
+            # Handle indentation changes
+            if indent > indent_stack[-1]:
+                indent_stack.append(indent)
+                tokens.append(Token(TokenType.INDENT, "INDENT", line_num, col))
+            elif indent < indent_stack[-1]:
+                while indent_stack[-1] > indent:
+                    indent_stack.pop()
+                    tokens.append(Token(TokenType.DEDENT, "DEDENT", line_num, col))
+                if indent_stack[-1] != indent:
+                    raise LexerError(
+                        f"Indentasi tidak konsisten di baris {line_num}",
+                        line_num, col, filename,
+                    )
+
+            # Tokenize the line content
+            col = 1
+            pos = 0
+            content = stripped
+
+            while pos < len(content):
+                ch = content[pos]
+
+                # Skip spaces (not tabs at start - those are indentation)
+                if ch == " ":
+                    pos += 1
+                    col += 1
+                    continue
+
+                # Tab (should only be at start for indentation)
+                if ch == "\t":
+                    pos += 1
+                    col += 1
+                    continue
+
+                # Number
+                if ch.isdigit() or (ch == "." and pos + 1 < len(content) and content[pos + 1].isdigit()):
+                    token, consumed = self._read_number(content, pos, line_num, col)
+                    tokens.append(token)
+                    pos += consumed
+                    col += consumed
+                    continue
+
+                # String (double quote)
+                if ch == '"':
+                    token, consumed = self._read_string(content, pos, line_num, col, '"', filename)
+                    tokens.append(token)
+                    pos += consumed
+                    col += consumed
+                    continue
+
+                # String (single quote)
+                if ch == "'":
+                    token, consumed = self._read_string(content, pos, line_num, col, "'", filename)
+                    tokens.append(token)
+                    pos += consumed
+                    col += consumed
+                    continue
+
+                # Multi-line comment: /*
+                if ch == "/" and pos + 1 < len(content) and content[pos + 1] == "*":
+                    # Find closing */
+                    end = content.find("*/", pos + 2)
+                    if end == -1:
+                        raise LexerError(
+                            "Komentar multi baris tidak ditutup (butuh '*/')",
+                            line_num, col, filename,
+                        )
+                    consumed = end + 2 - pos
+                    pos += consumed
+                    col += consumed
+                    continue
+
+                # Single-line comment: //
+                if ch == "/" and pos + 1 < len(content) and content[pos + 1] == "/":
+                    break  # Rest of line is comment
+
+                # Identifier or keyword
+                if ch.isalpha() or ch == "_":
+                    token, consumed = self._read_identifier_or_keyword(content, pos, line_num, col)
+                    tokens.append(token)
+                    pos += consumed
+                    col += consumed
+                    continue
+
+                # Operators and delimiters
+                token, consumed = self._read_operator_or_delimiter(content, pos, line_num, col, filename)
+                tokens.append(token)
+                pos += consumed
+                col += consumed
+
+            # Add newline at end of each line
+            tokens.append(Token(TokenType.NEWLINE, "\\n", line_num, col))
+
+        # Close any remaining indents
+        while len(indent_stack) > 1:
+            indent_stack.pop()
+            tokens.append(Token(TokenType.DEDENT, "DEDENT", line_num, 1))
+
+        # Add EOF
+        tokens.append(Token(TokenType.EOF, "", line_num + 1, 1))
+
+        return tokens
+
+    def tokenize_file(self, filepath: str | Path) -> list[Token]:
+        """
+        Tokenize file NUSADATA.
+
+        Args:
+            filepath: Path ke file .nds
+
+        Returns:
+            List Token
+
+        Raises:
+            FileNotFoundError: Jika file tidak ditemukan
+            LexerError: Jika ada error saat tokenisasi
+        """
+        path = Path(filepath)
+        if not path.exists():
+            raise FileNotFoundError(f"File tidak ditemukan: {path}")
+
+        if path.suffix != ".nds":
+            raise ValueError(f"Ekstensi file harus .nds, dapat: {path.suffix}")
+
+        source = path.read_text(encoding="utf-8")
+        return self.tokenize(source, filename=str(path))
+
+    # =========================================================================
+    # Internal helpers
+    # =========================================================================
+
+    def _read_number(self, content: str, start: int, line: int, col: int) -> tuple[Token, int]:
+        """Read integer or float literal."""
+        pos = start
+        has_dot = False
+
+        while pos < len(content) and (content[pos].isdigit() or content[pos] == "."):
+            if content[pos] == ".":
+                if has_dot:
+                    break
+                has_dot = True
+            pos += 1
+
+        value = content[start:pos]
+        token_type = TokenType.FLOAT if has_dot else TokenType.INTEGER
+        return Token(token_type, value, line, col), pos - start
+
+    def _read_string(
+        self, content: str, start: int, line: int, col: int,
+        quote: str, filename: str,
+    ) -> tuple[Token, int]:
+        """Read string literal with escape sequences."""
+        pos = start + 1  # skip opening quote
+        chars: list[str] = []
+
+        has_interpolation = False
+        while pos < len(content):
+            ch = content[pos]
+            if ch == "\\" and pos + 1 < len(content):
+                next_ch = content[pos + 1]
+                escape_map = {"n": "\n", "t": "\t", "\\": "\\", '"': '"', "'": "'"}
+                chars.append(escape_map.get(next_ch, next_ch))
+                pos += 2
+                continue
+            # String interpolation: ${...}
+            if ch == "$" and pos + 1 < len(content) and content[pos + 1] == "{":
+                has_interpolation = True
+                chars.append("$")
+                chars.append("{")
+                pos += 2
+                depth = 1
+                while pos < len(content) and depth > 0:
+                    ic = content[pos]
+                    if ic == "{":
+                        depth += 1
+                    elif ic == "}":
+                        depth -= 1
+                    chars.append(ic)
+                    pos += 1
+                continue
+            if ch == quote:
+                pos += 1  # skip closing quote
+                value = "".join(chars)
+                token_type = TokenType.STRING_DQ if quote == '"' else TokenType.STRING_SQ
+                return Token(token_type, value, line, col), pos - start
+            chars.append(ch)
+            pos += 1
+
+        raise LexerError(
+            f"String tidak ditutup (butuh '{quote}' pendamping)",
+            line, col, filename,
+        )
+
+    def _read_identifier_or_keyword(
+        self, content: str, start: int, line: int, col: int,
+    ) -> tuple[Token, int]:
+        """Read identifier and check if it's a keyword."""
+        pos = start
+        while pos < len(content) and (content[pos].isalnum() or content[pos] == "_"):
+            pos += 1
+
+        word = content[start:pos]
+
+        # Check keyword map
+        if word in _KEYWORDS:
+            return Token(_KEYWORDS[word], word, line, col), pos - start
+
+        return Token(TokenType.IDENTIFIER, word, line, col), pos - start
+
+    def _read_operator_or_delimiter(
+        self, content: str, start: int, line: int, col: int, filename: str,
+    ) -> tuple[Token, int]:
+        """Read operator or delimiter token."""
+        ch = content[start]
+        remaining = content[start:]
+
+        # Two-character operators first
+        two_char = remaining[:2] if len(remaining) >= 2 else ""
+
+        op_map: dict[str, TokenType] = {
+            "**": TokenType.POWER,
+            "+=": TokenType.PLUS_EQ,
+            "-=": TokenType.MINUS_EQ,
+            "*=": TokenType.STAR_EQ,
+            "/=": TokenType.SLASH_EQ,
+            "%=": TokenType.PERCENT_EQ,
+            "**=": TokenType.POWER_EQ,
+            "==": TokenType.EQ,
+            "!=": TokenType.NEQ,
+            ">=": TokenType.GTE,
+            "<=": TokenType.LTE,
+            "->": TokenType.ARROW,
+            ":=": TokenType.COLON_EQ,
+        }
+
+        if two_char in op_map:
+            return Token(op_map[two_char], two_char, line, col), 2
+
+        # Single-character operators
+        single_map: dict[str, TokenType] = {
+            "+": TokenType.PLUS,
+            "-": TokenType.MINUS,
+            "*": TokenType.STAR,
+            "/": TokenType.SLASH,
+            "%": TokenType.PERCENT,
+            ">": TokenType.GT,
+            "<": TokenType.LT,
+            "=": TokenType.ASSIGN,
+            ":": TokenType.COLON,
+            ",": TokenType.COMMA,
+            ".": TokenType.DOT,
+            "(": TokenType.LPAREN,
+            ")": TokenType.RPAREN,
+            "[": TokenType.LBRACKET,
+            "]": TokenType.RBRACKET,
+            "{": TokenType.LBRACE,
+            "}": TokenType.RBRACE,
+            "?": TokenType.QUESTION,
+            "@": TokenType.AT,
+        }
+
+        if ch in single_map:
+            return Token(single_map[ch], ch, line, col), 1
+
+        raise LexerError(
+            f"Karakter tidak dikenali: '{ch}' (Unicode: U+{ord(ch):04X})",
+            line, col, filename,
+        )
+
+
+# =============================================================================
+# Convenience function
+# =============================================================================
+
+def tokenize(source: str, filename: str = "<stdin>") -> list[Token]:
+    """Tokenize source code NUSADATA (convenience function)."""
+    return NusaLexer().tokenize(source, filename)
+
+
+def tokenize_file(filepath: str | Path) -> list[Token]:
+    """Tokenize file NUSADATA (convenience function)."""
+    return NusaLexer().tokenize_file(filepath)

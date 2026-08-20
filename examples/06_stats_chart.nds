@@ -1,0 +1,58 @@
+// ============================================
+// 06_stats_chart.nds — Statistik & Visualisasi
+// ============================================
+// Jalankan: nusadata jalankan examples/06_stats_chart.nds
+
+// === BACA DATA ===
+masukin data dari csv "examples/data/siswa.csv"
+tampilin "Data siswa berhasil dimuat!"
+tampilin "Jumlah siswa: " + teks(data.row_count)
+tampilin "Kolom: " + teks(data.col_names)
+
+// === STATISTIK DESKRIPTIF ===
+tampilin "\n=== Statistik Deskriptif ==="
+tampilin "Rata-rata nilai: " + teks(data.kolom("rata_rata").rata_rata())
+tampilin "Median: " + teks(data.kolom("rata_rata").median())
+tampilin "Std dev: " + teks(data.kolom("rata_rata").std())
+tampilin "Min: " + teks(data.kolom("rata_rata").min())
+tampilin "Max: " + teks(data.kolom("rata_rata").max())
+
+// === DISTRIBUSI ===
+tampilin "\n=== Distribusi Gender ==="
+punya distribusi = data.kelompokin("jenis_kelamin")
+tampilin teks(distribusi)
+
+// === VISUALISASI ===
+tampilin "\n=== Membuat Chart ==="
+
+// Bar chart: Jumlah siswa per gender
+gambarrin data pakai "batang" dari "jenis_kelamin" simpan ke "chart_gender.png"
+tampilin "✓ Chart gender disimpan: chart_gender.png"
+
+// Histogram: Distribusi rata-rata nilai
+gambarrin data pakai "histogram" dari "rata_rata" simpan ke "chart_nilai.png"
+tampilin "✓ Chart nilai disimpan: chart_nilai.png"
+
+// Scatter plot: Hubungan nilai_mtk vs nilai_ipa
+gambarrin data pakai "titik" dari "nilai_mtk" dan "nilai_ipa" simpan ke "chart_scatter.png"
+tampilin "✓ Scatter plot disimpan: chart_scatter.png"
+
+// Pie chart: Proporsi status
+gambarrin data pakai "lingkaran" dari "status" simpan ke "chart_status.png"
+tampilin "✓ Pie chart disimpan: chart_status.png"
+
+// === LINE CHART ===
+tampilin "\n=== Line Chart ==="
+gambarrin data pakai "garis" dari "nama" dan "rata_rata" simpan ke "chart_trend.png"
+tampilin "✓ Line chart disimpan: chart_trend.png"
+
+// === ANALISIS LANJUTAN ===
+tampilin "\n=== Analisis Lulus vs Tidak Lulus ==="
+punya lulus = data.saring("status", "==", "Lulus")
+punya tidak_lulus = data.saring("status", "==", "Tidak Lulus")
+tampilin "Lulus: " + teks(lulus.row_count) + " siswa"
+tampilin "Tidak Lulus: " + teks(tidak_lulus.row_count) + " siswa"
+
+// === EXPORT HASIL ===
+keluarin lulus dari "hasil_lulus.csv"
+tampilin "\n✓ Data lulus disimpan ke hasil_lulus.csv"

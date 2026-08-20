@@ -1,0 +1,92 @@
+// ============================================
+// 02_variables.nds — Variabel & Tipe Data
+// ============================================
+// Jalankan: nusadata jalankan examples/02_variables.nds
+
+// === Tipe Data Dasar ===
+punya nama = "Andi"
+punya umur = 21
+punya ipk = 3.85
+punya aktif = bener
+punya alamat = ""
+
+tampilin "=== Tipe Data ==="
+tampilin "Nama: " + nama + " (teks)"
+tampilin "Umur: " + teks(umur) + " (angka)"
+tampilin "IPK: " + teks(ipk) + " (desimal)"
+tampilin "Aktif: " + teks(aktif) + " (boolean)"
+tampilin "Alamat: " + teks(alamat) + " (null)"
+
+// === Konversi Tipe ===
+punya angka_str = "12345"
+punya dari_teks = angka(angka_str)
+punya dari_angka = teks(dari_teks)
+punya desimal = desimal("3.14")
+
+tampilin " "
+tampilin "=== Konversi Tipe ==="
+tampilin "String '12345' → angka: " + teks(dari_teks)
+tampilin "Angka 12345 → teks: " + dari_angka
+tampilin "String '3.14' → desimal: " + teks(desimal)
+
+// === Konstanta ===
+konstanta PI = 3.14159
+konstanta JUMLAH_HARI = 365
+tampilin "\n=== Konstanta ==="
+tampilin "PI = " + teks(PI)
+tampilin "Jumlah hari = " + teks(JUMLAH_HARI)
+
+// === Operator Aritmatika ===
+punya a = 17
+punya b = 5
+
+tampilin " "
+tampilin "=== Operator Aritmatika ==="
+tampilin "a + b = " + teks(a + b)
+tampilin "a - b = " + teks(a - b)
+tampilin "a * b = " + teks(a * b)
+tampilin "a / b = " + teks(a / b)
+tampilin "a % b = " + teks(a % b)
+tampilin "a ** b = " + teks(a ** b)
+
+// === Operator Perbandingan ===
+tampilin " "
+tampilin "=== Operator Perbandingan ==="
+tampilin "a > b: " + teks(a > b)
+tampilin "a < b: " + teks(a < b)
+tampilin "a == b: " + teks(a == b)
+tampilin "a != b: " + teks(a != b)
+tampilin "a >= 17: " + teks(a >= 17)
+
+// === Operator Logika ===
+punya x = 10
+tampilin " "
+tampilin "=== Operator Logika ==="
+tampilin "x > 5 dan x < 20: " + teks(x > 5 dan x < 20)
+tampilin "x > 100 atau x == 10: " + teks(x > 100 atau x == 10)
+
+// === List & Dict ===
+punya buah = ["apel", "mangga", "jeruk"]
+punya harga = {"apel": 15000, "mangga": 20000, "jeruk": 12000}
+
+tampilin " "
+tampilin "=== List & Dict ==="
+tampilin "Buah: " + teks(buah)
+tampilin "Harga apel: " + teks(harga["apel"])
+
+// === List Comprehension ===
+punya angka = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+punya genap = [x untuk x dalam angka kalo x % 2 == 0]
+punya kuadrat = [x * x untuk x dalam angka]
+
+tampilin " "
+tampilin "=== List Comprehension ==="
+tampilin "Angka: " + teks(angka)
+tampilin "Genap: " + teks(genap)
+tampilin "Kuadrat: " + teks(kuadrat)
+
+// === String Interpolation ===
+tampilin " "
+tampilin "=== String Interpolation ==="
+tampilin "Nama saya ${nama}, umur ${teks(umur)} tahun"
+tampilin "PI ≈ ${teks(PI)}"

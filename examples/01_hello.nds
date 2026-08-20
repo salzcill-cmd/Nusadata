@@ -1,0 +1,27 @@
+// ============================================
+// 01_hello.nds — Hello World & Dasar NUSADATA
+// ============================================
+// Jalankan: nusadata jalankan examples/01_hello.nds
+
+// Cetak teks
+tampilin "Halo, Dunia!"
+tampilin "Selamat datang di NUSADATA!"
+
+// Variabel sederhana
+punya nama = "Budi"
+punya umur = 25
+punya mahasiswa = bener
+
+tampilin "Nama: " + nama
+tampilin "Umur: " + teks(umur)
+tampilin "Mahasiswa: " + teks(mahasiswa)
+
+// Kalkulasi
+punya panjang = 10
+punya lebar = 5
+punya luas = panjang * lebar
+tampilin "Luas persegi panjang: " + teks(luas)
+
+// String interpolation
+tampilin "Halo ${nama}, kamu ${teks(umur)} tahun!"
+tampilin "Luas = ${teks(luas)} m2"

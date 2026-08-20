@@ -1,0 +1,21 @@
+tanggal,produk,kategori,harga,kuantitas,total,lokasi
+2026-01-01,Laptop ASUS,Teknologi,12000000,2,24000000,Jakarta
+2026-01-01,Mouse Logitech,Teknologi,250000,10,2500000,Jakarta
+2026-01-02,Kopi Arabika,Makanan,85000,20,1700000,Bandung
+2026-01-02,Teh Botol,Makanan,5000,50,250000,Bandung
+2026-01-03,Keyboard Mechanical,Teknologi,750000,5,3750000,Surabaya
+2026-01-03,Nasi Goreng,Makanan,25000,30,750000,Surabaya
+2026-01-04,Monitor LG 24,Teknologi,3500000,3,10500000,Jakarta
+2026-01-04,Es Teh Manis,Makanan,8000,40,320000,Jakarta
+2026-01-05,Headset Sony,Teknologi,1500000,4,6000000,Bandung
+2026-01-05,Mie Instan,Makanan,3500,100,350000,Bandung
+2026-01-06,Webcam HD,Teknologi,500000,6,3000000,Surabaya
+2026-01-06,Roti Bakar,Makanan,15000,25,375000,Surabaya
+2026-01-07,USB Hub,Teknologi,120000,8,960000,Jakarta
+2026-01-07,Ayam Goreng,Makanan,35000,15,525000,Jakarta
+2026-01-08,Speaker Bluetooth,Teknologi,450000,3,1350000,Bandung
+2026-01-08,Jus Jeruk,Makanan,12000,20,240000,Bandung
+2026-01-09,Power Bank,Teknologi,280000,7,1960000,Surabaya
+2026-01-09,Sate Ayam,Makanan,20000,30,600000,Surabaya
+2026-01-10,Cable USB-C,Teknologi,50000,15,750000,Jakarta
+2026-01-10,Es Krim,Makanan,10000,25,250000,Jakarta

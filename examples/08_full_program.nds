@@ -1,0 +1,128 @@
+// ============================================
+// 08_full_program.nds — Program Lengkap
+// Sistem Manajemen Mahasiswa
+// ============================================
+// Jalankan: nusadata jalankan examples/08_full_program.nds
+
+// === SETUP ===
+catat "Memulai Sistem Manajemen Mahasiswa"
+
+// === CLASS MAHASISWA ===
+bentuk Mahasiswa:
+    nama: teks
+    nim: teks
+    ipk: desimal
+
+    aksi perkenalan():
+        balikin "${nama} (NIM: ${nim}, IPK: ${teks(ipk)})"
+
+    aksi kategori_ipk():
+        kalo ipk >= 3.5:
+            balikin "Cum Laude"
+        atau_kalo ipk >= 3.0:
+            balikin "Sangat Baik"
+        atau_kalo ipk >= 2.5:
+            balikin "Baik"
+        kalo_gak:
+            balikin "Perlu Perbaikan"
+
+    aksi lulus():
+        balikin ipk >= 2.0
+
+// === BUAT DATA MAHASISWA ===
+tampilin "=== Data Mahasiswa ==="
+punya daftar_mahasiswa = []
+
+punya mhs1 = Mahasiswa()
+mhs1.nama = "Andi Pratama"
+mhs1.nim = "2024001"
+mhs1.ipk = 3.85
+daftar_mahasiswa.append(mhs1)
+
+punya mhs2 = Mahasiswa()
+mhs2.nama = "Budi Santoso"
+mhs2.nim = "2024002"
+mhs2.ipk = 3.20
+daftar_mahasiswa.append(mhs2)
+
+punya mhs3 = Mahasiswa()
+mhs3.nama = "Citra Dewi"
+mhs3.nim = "2024003"
+mhs3.ipk = 2.75
+daftar_mahasiswa.append(mhs3)
+
+punya mhs4 = Mahasiswa()
+mhs4.nama = "Dian Kusuma"
+mhs4.nim = "2024004"
+mhs4.ipk = 3.95
+daftar_mahasiswa.append(mhs4)
+
+punya mhs5 = Mahasiswa()
+mhs5.nama = "Eka Putri"
+mhs5.nim = "2024005"
+mhs5.ipk = 1.90
+daftar_mahasiswa.append(mhs5)
+
+// === TAMPILKAN SEMUA ===
+setiap mhs dalam daftar_mahasiswa:
+    tampilin "  " + mhs.perkenalan() + " → " + mhs.kategori_ipk()
+
+// === STATISTIK ===
+tampilin "\n=== Statistik IPK ==="
+punya ipk_list = [mhs.ipk untuk mhs dalam daftar_mahasiswa]
+punya rata_rata_ipk = sum(ipk_list) / panjang(ipk_list)
+punya ipk_tertinggi = max(ipk_list)
+punya ipk_terendah = min(ipk_list)
+
+tampilin "Rata-rata IPK: " + teks(rata_rata_ipk)
+tampilin "IPK Tertinggi: " + teks(ipk_tertinggi)
+tampilin "IPK Terendah: " + teks(ipk_terendah)
+
+// === MAHASISWA CUM LAUDE ===
+tampilin "\n=== Mahasiswa Cum Laude (IPK >= 3.5) ==="
+punya cum_laude = [mhs untuk mhs dalam daftar_mahasiswa kalo mhs.ipk >= 3.5]
+setiap mhs dalam cum_laude:
+    tampilin "  ⭐ " + mhs.perkenalan()
+
+// === MATCH/CASE RANKING ===
+tampilin "\n=== Ranking Berdasarkan IPK ==="
+punya sorted_mhs = daftar_mahasiswa.sort_values("ipk", ascending=false)
+// Simulasi ranking
+punya ranking = 1
+setiap mhs dalam daftar_mahasiswa:
+    cocokkan mhs.kategori_ipk():
+        "Cum Laude": tampilin "  #${teks(ranking)} 🏆 " + mhs.nama + " — " + teks(mhs.ipk)
+        "Sangat Baik": tampilin "  #${teks(ranking)} 🥈 " + mhs.nama + " — " + teks(mhs.ipk)
+        "Baik": tampilin "  #${teks(ranking)} 🥉 " + mhs.nama + " — " + teks(mhs.ipk)
+        _: tampilin "  #${teks(ranking)} 📋 " + mhs.nama + " — " + teks(mhs.ipk)
+    ranking = ranking + 1
+
+// === EVALUASI ===
+tampilin "\n=== Evaluasi Kelulusan ==="
+punya lulus = [mhs untuk mhs dalam daftar_mahasiswa kalo mhs.lulus()]
+punya tidak_lulus = [mhs untuk mhs dalam daftar_mahasiswa kalo mhs.lulus() == bener == salah]
+
+setiap mhs dalam lulus:
+    tampilin "  ✓ " + mhs.nama + " — LULUS"
+setiap mhs dalam tidak_lulus:
+    tampilin "  ✗ " + mhs.nama + " — TIDAK LULUS"
+
+// === VALIDASI ===
+tampilin "\n=== Validasi Data ==="
+setiap mhs dalam daftar_mahasiswa:
+    pastikan panjang(mhs.nim) > 0 "NIM tidak boleh kosong"
+    pastikan mhs.ipk >= 0 "IPK harus positif"
+    pastikan mhs.ipk <= 4.0 "IPK maksimal 4.0"
+tampilin "✓ Semua data valid!"
+
+// === RINGKASAN ===
+tampilin "\n========================================="
+tampilin "RINGKASAN SISTEM"
+tampilin "========================================="
+tampilin "Total mahasiswa: " + teks(panjang(daftar_mahasiswa))
+tampilin "Lulus: " + teks(panjang(lulus))
+tampilin "Tidak lulus: " + teks(panjang(tidak_lulus))
+tampilin "Rata-rata IPK: " + teks(rata_rata_ipk)
+tampilin "Program selesai!"
+
+catat "Sistem Manajemen Mahasiswa selesai"

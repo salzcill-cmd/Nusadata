@@ -1,0 +1,117 @@
+// ============================================
+// 04_functions.nds — Fungsi & Class
+// ============================================
+// Jalankan: nusadata jalankan examples/04_functions.nds
+
+// === FUNGSI DASAR ===
+tampilin "=== Fungsi Dasar ==="
+
+aksi salam(nama):
+    tampilin "Halo, ${nama}!"
+    balikin "Salam untuk " + nama
+
+punya pesan = salam("Andi")
+tampilin pesan
+
+// === FUNGSI MATEMATIKA ===
+tampilin "\n=== Fungsi Matematika ==="
+
+aksi tambah(a, b):
+    balikin a + b
+
+aksi kali(a, b):
+    balikin a * b
+
+aksi faktorial(n):
+    kalo n <= 1:
+        balikin 1
+    balikin n * faktorial(n - 1)
+
+tampilin "3 + 5 = " + teks(tambah(3, 5))
+tampilin "4 * 7 = " + teks(kali(4, 7))
+tampilin "5! = " + teks(faktorial(5))
+
+// === FUNGSI DENGAN DEFAULT PARAM ===
+tampilin "\n=== Default Parameter ==="
+
+aksi sapa(nama, sapaan = "Halo"):
+    balikin "${sapaan}, ${nama}!"
+
+tampilin sapa("Budi")
+tampilin sapa("Andi", "Selamat pagi")
+
+// === LAMBDA / ANONYMOUS FUNCTION ===
+tampilin "\n=== Lambda ==="
+punya kali_dua = aksi(x): balikin x * 2
+punya tambah_tiga = aksi(x): balikin x + 3
+
+tampilin "kali_dua(5) = " + teks(kali_dua(5))
+tampilin "tambah_tiga(10) = " + teks(tambah_tiga(10))
+
+// === CLASS / BENTUK ===
+tampilin "\n=== Class ==="
+
+bentuk Mahasiswa:
+    nama: teks
+    nim: teks
+    ipk: desimal
+
+    aksi perkenalan():
+        tampilin "Nama: ${nama}, NIM: ${nim}, IPK: ${teks(ipk)}"
+
+    aksi lulus():
+        balikin ipk >= 2.0
+
+bentuk Dosen dari Mahasiswa:
+    mata_kuliah: teks
+
+    aksi mengajar():
+        tampilin "${nama} mengajar ${mata_kuliah}"
+
+// === OBJEK & METHOD ===
+tampilin "\n=== Menggunakan Object ==="
+punya mhs = Mahasiswa()
+mhs.nama = "Budi Santoso"
+mhs.nim = "12345678"
+mhs.ipk = 3.75
+
+mhs.perkenalan()
+kalo mhs.lulus():
+    tampilin "✓ Lulus"
+kalo_gak:
+    tampilin "✗ Belum lulus"
+
+punya dsn = Dosen()
+dsn.nama = "Dr. Ahmad"
+dsn.nim = "D001"
+dsn.ipk = 4.0
+dsn.mata_kuliah = "Pemrograman"
+
+dsn.perkenalan()
+dsn.mengajar()
+
+// === FUNGSI SEBAGAI PARAMETER ===
+tampilin "\n=== Higher-Order Function ==="
+
+aksi terapkan(values, fungsi):
+    punya hasil = []
+    setiap v dalam values:
+        hasil.append(fungsi(v))
+    balikin hasil
+
+punya angka = [1, 2, 3, 4, 5]
+punya hasil_ganda = terapkan(angka, kali_dua)
+punya hasil_tambah = terapkan(angka, tambah_tiga)
+
+tampilin "Asli: " + teks(angka)
+tampilin "Kali dua: " + teks(hasil_ganda)
+tampilin "Tambah tiga: " + teks(hasil_tambah)
+
+// === ERROR HANDLING ===
+tampilin "\n=== Error Handling ==="
+coba:
+    punya hasil = 10 / 0
+tangkap error:
+    tampilin "Terjadi error: " + teks(error)
+akhirnya:
+    tampilin "Program selesai dengan aman"

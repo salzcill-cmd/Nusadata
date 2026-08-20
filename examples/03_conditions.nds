@@ -1,0 +1,93 @@
+// ============================================
+// 03_conditions.nds — Kondisi & Loop
+// ============================================
+// Jalankan: nusadata jalankan examples/03_conditions.nds
+
+// === IF/ELSE ===
+tampilin "=== Kondisi If/Else ==="
+punya umur = 17
+
+kalo umur >= 18:
+    tampilin "Dewasa"
+kalo_gak:
+    tampilin "Anak-anak"
+
+// === IF/ELIF/ELSE ===
+punya nilai = 85
+
+kalo nilai >= 90:
+    tampilin "Nilai: A (Sangat Baik)"
+atau_kalo nilai >= 80:
+    tampilin "Nilai: B (Baik)"
+atau_kalo nilai >= 70:
+    tampilin "Nilai: C (Cukup)"
+atau_kalo nilai >= 60:
+    tampilin "Nilai: D (Kurang)"
+kalo_gak:
+    tampilin "Nilai: E (Gagal)"
+
+// === Ternary Operator ===
+tampilin "\n=== Ternary Operator ==="
+punya x = 42
+punya status = kalo x > 0 ? "positif" : "non-positif"
+tampilin "x = ${teks(x)}, status = ${status}"
+
+punya ganjil_genap = kalo 10 % 2 == 0 ? "Genap" : "Ganjil"
+tampilin "10 adalah ${ganjil_genap}"
+
+// === FOR LOOP ===
+tampilin "\n=== For Loop ==="
+tampilin "Bilangan 1-5:"
+ulang i dari 1 sampai 5:
+    tampilin "  i = " + teks(i)
+
+// === FOR LOOP dengan STEP ===
+tampilin "\n=== For Loop dengan Step ==="
+tampilin "Genap dari 2-10:"
+ulang i dari 2 sampai 10 step 2:
+    tampilin "  " + teks(i)
+
+// === WHILE LOOP ===
+tampilin "\n=== While Loop ==="
+punya hitung = 1
+ulang hitung <= 5:
+    tampilin "  Hitungan: " + teks(hitung)
+    hitung = hitung + 1
+
+// === FOREACH ===
+tampilin "\n=== Foreach Loop ==="
+punya buah = ["apel", "mangga", "jeruk", "pisang"]
+setiap item dalam buah:
+    tampilin "  Buah: " + item
+
+// === BREAK & CONTINUE ===
+tampilin "\n=== Break & Continue ==="
+tampilin "Bilangan ganjil 1-10:"
+ulang i dari 1 sampai 10:
+    kalo i % 2 == 0:
+        lanjut
+    tampilin "  " + teks(i)
+
+// === MATCH/CASE ===
+tampilin "\n=== Match/Case ==="
+punya hari = 3
+cocokkan hari:
+    1: tampilin "Senin"
+    2: tampilin "Selasa"
+    3: tampilin "Rabu"
+    4: tampilin "Kamis"
+    5: tampilin "Jumat"
+    _: tampilin "Weekend"
+
+// === ASSERT/VALIDASI ===
+tampilin "\n=== Assert/Validasi ==="
+punya usia = 25
+pastikan usia > 0 "Usia harus positif"
+pastikan usia < 150 "Usia tidak masuk akal"
+tampilin "Usia valid: ${teks(usia)}"
+
+// === LOGGING ===
+tampilin "\n=== Logging ==="
+catat "Memulai program..."
+catat "Data berhasil dimuat"
+catat "Proses selesai"

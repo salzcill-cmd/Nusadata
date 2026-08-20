@@ -1,0 +1,253 @@
+// ============================================================
+// NUSADATA V3.0.0 — Demo Lengkap Fitur Baru
+// ============================================================
+// Fitur yang didemonstrasikan:
+//   1. Import From       — pake name dari package
+//   2. Slice Notation    — data[1:5], data[::2], data[:3]
+//   3. Dict Comprehension — {k: v untuk k, v dalam items}
+//   4. Set Comprehension  — {x untuk x dalam iterable}
+//   5. Do-While Loop      — ulang: ... kalau condition
+//   6. Exception Raising  — lempar expr
+//   7. Exception Chaining — lempar expr dari cause
+//   8. Global / Nonlocal  — global & nonlokal
+//   9. Keyword "kalau"    — alternatif untuk "kalo"
+// ============================================================
+
+// ============================================================
+// FITUR 1: Import From
+// ============================================================
+pake Path dari pathlib
+pake datetime dari datetime
+
+tampilin "=== FITUR 1: Import From ==="
+punya p = Path(".")
+tampilin "Path saat ini: " + teks(p)
+
+punya waktu = datetime.now()
+tampilin "Waktu sekarang: " + teks(waktu)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 2: Slice Notation
+// ============================================================
+tampilin "=== FITUR 2: Slice Notation ==="
+
+punya angka = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+// Slice dari tengah
+punya tengah = angka[2:6]
+tampilin "angka[2:6]  = " + teks(tengah)
+
+// Slice dari awal
+punya awal = angka[:3]
+tampilin "angka[:3]   = " + teks(awal)
+
+// Slice sampai akhir
+punya akhir = angka[7:]
+tampilin "angka[7:]   = " + teks(akhir)
+
+// Slice dengan step
+punya genap = angka[::2]
+tampilin "angka[::2]  = " + teks(genap)
+
+// Slice dengan start, end, step
+punya ganjil = angka[1:8:2]
+tampilin "angka[1:8:2]= " + teks(ganjil)
+
+// String slicing
+punya nama = "NUSADATA"
+punya singkat = nama[0:4]
+tampilin "String slice: " + singkat
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 3: Dict Comprehension
+// ============================================================
+tampilin "=== FITUR 3: Dict Comprehension ==="
+
+punya harga = {"apel": 5000, "mangga": 8000, "jeruk": 6000, "durian": 30000}
+
+// Ubah semua harga: diskon 10%
+punya diskon_harga = {k: v * 9 / 10 untuk k, v dalam harga.items()}
+tampilin "Harga diskon: " + teks(diskon_harga)
+
+// Filter harga di atas 7000
+punya mahal = {k: v untuk k, v dalam harga.items() kalau v > 7000}
+tampilin "Buah mahal (>7000): " + teks(mahal)
+
+//平方 map dari angka 1-5
+punya kuadrat = {x: x * x untuk x dalam [1, 2, 3, 4, 5]}
+tampilin "Kuadrat 1-5: " + teks(kuadrat)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 4: Set Comprehension
+// ============================================================
+tampilin "=== FITUR 4: Set Comprehension ==="
+
+punya nilai = [85, 92, 78, 92, 85, 78, 100, 85]
+
+// Ambil nilai unik
+punya unik = {x untuk x dalam nilai}
+tampilin "Nilai unik: " + teks(unik)
+tampilin "Jumlah unik: " + teks(panjang(unik))
+
+// Ambil nilai yang lolos (>=80)
+punya lolos = {x untuk x dalam nilai kalau x >= 80}
+tampilin "Nilai lolos (>=80): " + teks(lolos)
+
+// Digit unik dari sebuah angka
+punya nomor = 1234512345
+punya digit_unik = {d untuk d dalam teks(nomor)}
+tampilin "Digit unik dari " + teks(nomor) + ": " + teks(digit_unik)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 5: Do-While Loop
+// ============================================================
+tampilin "=== FITUR 5: Do-While Loop ==="
+
+// Tebak angka (simulasi: angka target = 7)
+punya target = 7
+punya tebakan = 1
+punya percobaan = 0
+
+ulang:
+    percobaan += 1
+    kalo tebakan >= target:
+        tebakan = target
+    kalo_gak:
+        tebakan += 1
+kalau tebakan < target
+
+tampilin "Ditemukan " + teks(tebakan) + " dalam " + teks(percobaan) + " percobaan"
+
+// Fibonacci sampai melebihi 100
+punya fib_a = 0
+punya fib_b = 1
+punya fib_list = [0]
+
+ulang:
+    punya fib_baru = fib_a + fib_b
+    fib_list = fib_list + [fib_baru]
+    fib_a = fib_b
+    fib_b = fib_baru
+kalau fib_b <= 100
+
+tampilin "Fibonacci <= 100: " + teks(fib_list)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 6 & 7: Exception Raising & Chaining
+// ============================================================
+tampilin "=== FITUR 6 & 7: Exception Raising & Chaining ==="
+
+// Fungsi validasi dengan raise
+aksi validasi_umur(umur):
+    kalo umur < 0:
+        lempar ValueError("Umur ga boleh negatif!")
+    kalo umur > 150:
+        lempar ValueError("Umur terlalu besar!")
+    balikin bener
+
+// Test validasi berhasil
+coba:
+    punya valid = validasi_umur(25)
+    tampilin "Umur 25 valid: " + teks(valid)
+tangkap e:
+    tampilin "Error: " + teks(e)
+
+// Test validasi gagal
+coba:
+    punya valid2 = validasi_umur(-5)
+tangkap e:
+    tampilin "Error tangkap: " + teks(e)
+
+// Exception chaining
+aksi proses_data(data):
+    coba:
+        punya hasil = data[0]
+    tangkap e:
+        lempar RuntimeError("Gagal proses data") dari e
+
+coba:
+    punya data_kosong = []
+    proses_data(data_kosong)
+tangkap e:
+    tampilin "Chained error: " + teks(e)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 8: Global & Nonlocal
+// ============================================================
+tampilin "=== FITUR 8: Global & Nonlocal ==="
+
+// Global variable
+punya counter = 0
+
+aksi tambah_counter():
+    global counter
+    counter += 1
+
+tambah_counter()
+tambah_counter()
+tambah_counter()
+tampilin "Counter (global): " + teks(counter)
+
+// Nonlocal variable
+aksi buat_penghitung():
+    punya hitung = 0
+
+    aksi increment():
+        nonlokal hitung
+        hitung += 1
+
+    increment()
+    increment()
+    increment()
+    balikin hitung
+
+punya hasil_hitung = buat_penghitung()
+tampilin "Penghitung (nonlocal): " + teks(hasil_hitung)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 9: Keyword "kalau" sebagai alternatif "kalo"
+// ============================================================
+tampilin "=== FITUR 9: Keyword 'kalau' ==="
+
+punya skor = 85
+
+kalau skor >= 90:
+    tampilin "Grade: A — Mantap!"
+atau_kalo skor >= 80:
+    tampilin "Grade: B — Bagus!"
+atau_kalo skor >= 70:
+    tampilin "Grade: C — Lumayan"
+kalo_gak:
+    tampilin "Grade: D — Perlu belajar lagi"
+
+tampilin ""
+
+
+// ============================================================
+// RINGKASAN AKHIR
+// ============================================================
+tampilin "============================================"
+tampilin " Semua fitur V3.0.0 berhasil dijalankan!"
+tampilin " NUSADATA — Data Kita, Bahasa Kita"
+tampilin "============================================"

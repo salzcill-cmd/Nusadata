@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "packages": {
+    "nusadata.stats": {
+      "version": "1.0.0",
+      "description": "Statistik lanjutan untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["scipy", "statsmodels"],
+      "keywords": ["statistics", "statistik"]
+    },
+    "nusadata.viz": {
+      "version": "1.0.0",
+      "description": "Visualisasi data lanjutan untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["matplotlib", "seaborn", "plotly"],
+      "keywords": ["visualization", "visualisasi", "chart"]
+    },
+    "nusadata.ml": {
+      "version": "1.0.0",
+      "description": "Machine Learning untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["scikit-learn", "xgboost"],
+      "keywords": ["machine-learning", "ml", "ai"]
+    },
+    "nusadata.db": {
+      "version": "1.0.0",
+      "description": "Database connector untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["sqlalchemy"],
+      "keywords": ["database", "sql"]
+    },
+    "nusadata.clean": {
+      "version": "1.0.0",
+      "description": "Data cleaning tools untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["pandas"],
+      "keywords": ["cleaning", "data-quality"]
+    },
+    "nusadata.polars": {
+      "version": "1.0.0",
+      "description": "Polars DataFrame engine untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["polars"],
+      "keywords": ["polars", "dataframe"]
+    },
+    "nusadata.web": {
+      "version": "1.0.0",
+      "description": "Web scraping dan API client untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["httpx", "beautifulsoup4"],
+      "keywords": ["web", "scraping", "api"]
+    },
+    "nusadata.timeseries": {
+      "version": "1.0.0",
+      "description": "Time series analysis untuk NUSADATA",
+      "author": "NUSADATA Team",
+      "dependencies": ["statsmodels", "pmdarima"],
+      "keywords": ["time-series", "forecasting"]
+    }
+  }
+}

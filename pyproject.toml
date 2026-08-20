@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nusadata"
+version = "1.0.0"
+description = "Bahasa Pemrograman Data Nusantara — Bicara soal Data, Pakai Bahasa Kita Sendiri"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [
+    { name = "NUSADATA Team", email = "hello@nusadata.dev" }
+]
+keywords = [
+    "data-science",
+    "indonesian",
+    "programming-language",
+    "transpiler",
+    "data-analysis",
+    "machine-learning",
+    "visualization",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Software Development :: Compilers",
+]
+dependencies = [
+    # Lexer/Parser
+    "lark>=1.2.0",
+    # Data Engine
+    "pandas>=2.2.0",
+    "polars>=0.20.0",
+    # Statistics
+    "scipy>=1.12.0",
+    "statsmodels>=0.14.0",
+    # Visualization
+    "matplotlib>=3.8.0",
+    "plotly>=5.18.0",
+    "seaborn>=0.13.0",
+    # Machine Learning
+    "scikit-learn>=1.4.0",
+    "xgboost>=2.0.0",
+    # Database
+    "sqlalchemy>=2.0.0",
+    # Real-time
+    "websockets>=12.0",
+    # CLI
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    # File I/O
+    "openpyxl>=3.1.0",
+    # HTTP
+    "httpx>=0.27.0",
+    # Web Scraping
+    "beautifulsoup4>=4.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.2.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+]
+
+[project.scripts]
+nusadata = "nusadata.cli.main:cli"
+
+[project.urls]
+Homepage = "https://nusadata.dev"
+Documentation = "https://docs.nusadata.dev"
+Repository = "https://github.com/nusadata/nusadata"
+Issues = "https://github.com/nusadata/nusadata/issues"
+Discord = "https://discord.gg/nusadata"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nusadata"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+]

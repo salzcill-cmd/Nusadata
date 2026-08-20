@@ -1,0 +1,37 @@
+// ============================================
+// 07_api_web.nds — API & Web Scraping
+// ============================================
+// Jalankan: nusadata jalankan examples/07_api_web.nds
+
+// === FETCH DATA DARI API ===
+tampilin "=== Fetch Data dari API ==="
+
+coba:
+    // GET request
+    punya data_users = ambil dari "https://jsonplaceholder.typicode.com/users"
+    tampilin "Berhasil ambil data users!"
+    tampilin "Jumlah users: " + teks(punjuk(data_users, 0))
+
+    // GET dengan header
+    punya data_posts = ambil dari "https://jsonplaceholder.typicode.com/posts" dengan {"Accept": "application/json"}
+    tampilin "Jumlah posts: " + teks(punjuk(data_posts, 0))
+
+    // Web scraping
+    tampilin "\n=== Web Scraping ==="
+    punya halaman = ambil dari web "https://example.com"
+    tampilin "Berhasil scrape halaman!"
+    tampilin "Panjang HTML: " + teks(panjang(halaman)) + " karakter"
+
+tangkap error:
+    tampilin "Error: " + teks(error)
+    tampilin "Pastikan koneksi internet aktif"
+akhirnya:
+    tampilin "Selesai"
+
+// === POST DATA ===
+tampilin "\n=== POST Data ==="
+coba:
+    punya resp = kirim ke "https://jsonplaceholder.typicode.com/posts" dengan {"title": "NUSADATA", "body": "Bahasa pemrograman data", "userId": 1}
+    tampilin "POST berhasil!"
+tangkap error:
+    tampilin "POST error: " + teks(error)

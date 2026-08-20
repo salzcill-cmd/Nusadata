@@ -1,0 +1,70 @@
+// ============================================
+// 05_data_analysis.nds — Analisis Data CSV
+// ============================================
+// Jalankan: nusadata jalankan examples/05_data_analysis.nds
+// Pastikan file CSV ada di: examples/data/penjualan.csv
+
+// === BACA DATA ===
+tampilin "=== Analisis Data Penjualan ==="
+masukin data dari csv "examples/data/penjualan.csv"
+
+// === INFO DASAR ===
+tampilin "\n--- Info Data ---"
+tampilin "Jumlah baris: " + teks(data.row_count)
+tampilin "Jumlah kolom: " + teks(data.col_count)
+tampilin "Kolom: " + teks(data.col_names)
+
+// === HEAD DATA ===
+tampilin "\n--- 5 Data Pertama ---"
+punya sample = data.head(5)
+tampilin teks(sample)
+
+// === FILTER DATA ===
+tampilin "\n--- Filter: Harga > 50000 ---"
+punya mahal = data.saring("harga", ">", 50000)
+tampilin "Jumlah item mahal: " + teks(mahal.row_count)
+
+// === SORT DATA ===
+tampilin "\n--- Sort: Harga Termahal ---"
+punya sorted_data = data.urutin("harga", "menurun")
+punya top3 = sorted_data.head(3)
+tampilin teks(top3)
+
+// === GROUP BY ===
+tampilin "\n--- Group by Kategori ---"
+punya grouped = data.kelompokin("kategori")
+tampilin teks(grouped)
+
+// === STATISTIK ===
+tampilin "\n--- Statistik Harga ---"
+tampilin "Rata-rata: " + teks(data.kolom("harga").rata_rata())
+tampilin "Median: " + teks(data.kolom("harga").median())
+tampilin "Min: " + teks(data.kolom("harga").min())
+tampilin "Max: " + teks(data.kolom("harga").max())
+tampilin "Total: " + teks(data.kolom("harga").total())
+tampilin "Std Dev: " + teks(data.kolom("harga").std())
+
+// === DESCRIBE ===
+tampilin "\n--- Deskripsi Statistik ---"
+punya desc = data.describe()
+tampilin teks(desc)
+
+// === BERSIHKAN DATA ===
+tampilin "\n--- Data Setelah Dibersihkan ---"
+punya bersih = data.bersihin()
+tampilin "Baris sebelum dibersihkan: " + teks(data.row_count)
+tampilin "Baris sesudah dibersihkan: " + teks(bersih.row_count)
+
+// === BUANG DUPLIKAT ===
+punya unik = data.buang_duplikat()
+tampilin "Data unik: " + teks(unik.row_count) + " baris"
+
+// === RANGKUM ===
+tampilin "\n--- Ringkasan ---"
+punya ringkasan = data.rangkum("sum")
+tampilin teks(ringkasan)
+
+// === KUALITAS DATA ===
+tampilin "\n--- Kualitas Data ---"
+punya kualitas = data.kualitas()
+tampilin teks(kualitas)
