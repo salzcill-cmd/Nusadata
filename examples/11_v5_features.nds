@@ -1,0 +1,169 @@
+// ============================================================
+// NUSADATA V5.0.0 — Lebih Mudah, Lebih Natural, Lebih Nusantara 🇮🇩
+// ============================================================
+
+// ============================================================
+// FITUR 1: Jika...Maka — Kondisi Natural
+// ============================================================
+tampilin "=== FITUR 1: Jika...Maka ==="
+
+punya skor = 85
+
+jika skor >= 90 maka tampilin "Grade: A — Mantap!"
+jika skor >= 80 maka tampilin "Grade: B — Bagus!"
+jika skor >= 70 maka tampilin "Grade: C — Lumayan"
+
+// Jika dengan blok
+jika skor >= 80:
+    tampilin "Lulus! 🎉"
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 2: Selama — Loop Natural
+// ============================================================
+tampilin "=== FITUR 2: Selama ==="
+
+punya count = 0
+selama count < 5:
+    tampilin "Hitungan: " + teks(count)
+    count += 1
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 3: Tidak — Operator Natural
+// ============================================================
+tampilin "=== FITUR 3: Tidak ==="
+
+punya valid = bener
+punya tidak_valid = tidak valid
+tampilin "Valid: " + teks(valid)
+tampilin "Tidak valid: " + teks(tidak_valid)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 4: Hari Libur Indonesia
+// ============================================================
+tampilin "=== FITUR 4: Hari Libur ==="
+
+punya libur = hari_libur
+tampilin "Hari libur nasional:"
+tampilin "  " + teks(libur)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 5: Provinsi Detail
+// ============================================================
+tampilin "=== FITUR 5: Provinsi Detail ==="
+
+punya detail = provinsi_detail
+tampilin "Detail DKI Jakarta: " + teks(detail["DKI Jakarta"])
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 6: Format Indonesia
+// ============================================================
+tampilin "=== FITUR 6: Format Indonesia ==="
+
+punya harga = format_indo(1000000)
+tampilin "1000000 → " + harga
+
+punya pop = format_indo(49900000)
+tampilin "49900000 → " + pop
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 7: Bulan & Hari Indonesia
+// ============================================================
+tampilin "=== FITUR 7: Bulan & Hari Indonesia ==="
+
+punya bln = bulan_indo
+tampilin "Bulan: " + teks(bln)
+
+punya hr = hari_indo
+tampilin "Hari: " + teks(hr)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 8: Angka Romawi
+// ============================================================
+tampilin "=== FITUR 8: Angka Romawi ==="
+
+punya r1 = angka_romawi(4)
+punya r2 = angka_romawi(9)
+punya r3 = angka_romawi(14)
+punya r4 = angka_romawi(42)
+
+tampilin "4 → " + r1
+tampilin "9 → " + r2
+tampilin "14 → " + r3
+tampilin "42 → " + r4
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 9: String Operations
+// ============================================================
+tampilin "=== FITUR 9: Operasi String ==="
+
+punya teks = "  Halo Nusantara!  "
+punya bersih = potong(teks)
+punya besar = besarkan(bersih)
+punya kecil = kecilkan(bersih)
+punya ada_teks = mengandung(bersih, "Nusantara")
+punya posisi = pencarian(bersih, "Nusantara")
+punya jumlah = hitung("halo halo halo", "halo")
+punya diganti = ubah(bersih, "Nusantara", "Indonesia")
+punya dibalik = balik([1, 2, 3, 4, 5])
+
+tampilin "Asli:      '" + teks + "'"
+tampilin "Bersih:    '" + bersih + "'"
+tampilin "Besar:     '" + besar + "'"
+tampilin "Kecil:     '" + kecil + "'"
+tampilin "Ada:       " + teks(ada_teks)
+tampilin "Posisi:    " + teks(posisi)
+tampilin "Jumlah:    " + teks(jumlah)
+tampilin "Diganti:   " + diganti
+tampilin "Dibalik:   " + teks(dibalik)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 10: Program Kombinasi
+// ============================================================
+tampilin "=== FITUR 10: Kombinasi ==="
+
+// Hitung total belanja
+punya belanja = [15000, 25000, 8000, 35000, 12000]
+punya total = 0
+punya i = 0
+
+selama i < panjang(belanja):
+    total += belanja[i]
+    i += 1
+
+tampilin "Total belanja: " + rupiah(total)
+tampilin "Terbilang: " + terbilang(total)
+tampilin "Format: " + format_indo(total)
+tampilin "Romawi: " + angka_romawi(total)
+
+tampilin ""
+tampilin "============================================"
+tampilin " Semua fitur V5.0.0 berhasil dijalankan!"
+tampilin " Lebih Mudah, Lebih Natural, Lebih Nusantara!"
+tampilin "============================================"

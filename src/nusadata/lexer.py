@@ -117,6 +117,60 @@ class TokenType(Enum):
     GLOBAL = auto()         # global variable
     NONLOKAL = auto()       # nonlocal variable
 
+    # === Keyword V4.0.0 — Sugar Syntax ===
+    TUNGGU = auto()        # sleep: tunggu 2
+    KELUAR = auto()        # exit: keluar
+    TUKAR = auto()         # swap: tukar a dan b
+    KALI = auto()          # times: ulang5 kali
+    CETAK = auto()         # alias tampilin
+    HAPUS = auto()         # alias buang/remove
+    SIMPAN = auto()        # alias simpan (save)
+    CEK = auto()           # check type: cek tipe expr
+
+    # === Keyword V4.0.0 — Nusantara Builtins ===
+    TERBILANG = auto()     # number to words
+    RUPIAH_FMT = auto()    # format rupiah
+    TANGGAL_SKR = auto()   # tanggal_sekarang
+    HARI_INI = auto()      # hari_ini
+    BULAN_INI = auto()     # bulan_ini
+    WAKTU_SKR = auto()     # waktu_sekarang
+    SAPAAN = auto()        # sapaan (greeting)
+    ACAK = auto()          # angka_acak
+    PROVINSI = auto()      # list provinsi Indonesia
+    GABUNG_TEKS = auto()   # gabungkan strings (join)
+    PISAH_TEKS = auto()    # split string
+
+    # === Keyword V5.0.0 — Lebih Natural ===
+    JIKA = auto()          # jika (if) — natural alternative
+    MAKA = auto()          # maka (then) — for one-liner if
+    SELAMA = auto()        # selama (while) — natural alternative
+    TIDAK = auto()         # tidak (not) — natural alternative for bukan
+    LEBIH_BESAR = auto()   # lebih_besar_dari
+    LEBIH_KECIL = auto()   # lebih_kecil_dari
+    SAMA_DENGAN = auto()   # sama_dengan
+    BERBEDA = auto()       # berbeda_dengan (!=)
+    ADA_DI = auto()        # ada_di (in operator)
+    TIDAK_ADA_DI = auto()  # tidak_ada_di (not in)
+
+    # === Keyword V5.0.0 — Lebih Nusantara ===
+    HARI_LIBUR = auto()    # hari_libur — Indonesian holidays
+    PROVINSI_DETAIL = auto() # provinsi_detail — detailed province info
+    FORMAT_INDO = auto()   # format_indo — Indonesian number format
+    BULAN_INDO = auto()    # bulan_indo — month names in Indonesian
+    HARI_INDO = auto()     # hari_indo — day names in Indonesian
+    ANGKA_ROMAWI = auto()  # angka_romawi — Roman numerals
+    PENCARIAN = auto()     # pencarian — search in text/list
+    HITUNG = auto()        # hitung — count occurrences
+    GABUNG = auto()        # gabung — merge/combine
+    BALIK = auto()         # balik — reverse
+    POTONG = auto()        # potong — trim/slice
+    UBAH = auto()          # ubah — change/modify
+    MENGANDUNG = auto()    # mengandung — contains
+    DIMULAI = auto()       # dimulai — starts with
+    DIAKHIRI = auto()      # diakhiri — ends with
+    KECILKAN = auto()      # kecilkan — lowercase
+    BESARKAN = auto()      # besarkan — uppercase
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -290,6 +344,56 @@ _KEYWORDS: dict[str, TokenType] = {
     "sebagai_ctx": TokenType.SEBAGAI_CTX,
     "global": TokenType.GLOBAL,
     "nonlokal": TokenType.NONLOKAL,
+    # === Keyword V4.0.0 — Sugar Syntax ===
+    "tunggu": TokenType.TUNGGU,
+    "keluar": TokenType.KELUAR,
+    "tukar": TokenType.TUKAR,
+    "kali": TokenType.KALI,
+    "cetak": TokenType.CETAK,
+    "hapus": TokenType.HAPUS,
+    "simp": TokenType.SIMPAN,
+    "cek": TokenType.CEK,
+    # === Keyword V4.0.0 — Nusantara Builtins ===
+    "terbilang": TokenType.TERBILANG,
+    "rupiah": TokenType.RUPIAH_FMT,
+    "tanggal_sekarang": TokenType.TANGGAL_SKR,
+    "hari_ini": TokenType.HARI_INI,
+    "bulan_ini": TokenType.BULAN_INI,
+    "waktu_sekarang": TokenType.WAKTU_SKR,
+    "sapaan": TokenType.SAPAAN,
+    "acak": TokenType.ACAK,
+    "provinsi": TokenType.PROVINSI,
+    "gabung_teks": TokenType.GABUNG_TEKS,
+    "pisah_teks": TokenType.PISAH_TEKS,
+    # === Keyword V5.0.0 — Lebih Natural ===
+    "jika": TokenType.JIKA,
+    "maka": TokenType.MAKA,
+    "selama": TokenType.SELAMA,
+    "tidak": TokenType.TIDAK,
+    "lebih_besar_dari": TokenType.LEBIH_BESAR,
+    "lebih_kecil_dari": TokenType.LEBIH_KECIL,
+    "sama_dengan": TokenType.SAMA_DENGAN,
+    "berbeda_dengan": TokenType.BERBEDA,
+    "ada_di": TokenType.ADA_DI,
+    "tidak_ada_di": TokenType.TIDAK_ADA_DI,
+    # === Keyword V5.0.0 — Lebih Nusantara ===
+    "hari_libur": TokenType.HARI_LIBUR,
+    "provinsi_detail": TokenType.PROVINSI_DETAIL,
+    "format_indo": TokenType.FORMAT_INDO,
+    "bulan_indo": TokenType.BULAN_INDO,
+    "hari_indo": TokenType.HARI_INDO,
+    "angka_romawi": TokenType.ANGKA_ROMAWI,
+    "pencarian": TokenType.PENCARIAN,
+    "hitung": TokenType.HITUNG,
+    "gabung": TokenType.GABUNG,
+    "balik": TokenType.BALIK,
+    "potong": TokenType.POTONG,
+    "ubah": TokenType.UBAH,
+    "mengandung": TokenType.MENGANDUNG,
+    "dimulai": TokenType.DIMULAI,
+    "diakhiri": TokenType.DIAKHIRI,
+    "kecilkan": TokenType.KECILKAN,
+    "besarkan": TokenType.BESARKAN,
 }
 
 

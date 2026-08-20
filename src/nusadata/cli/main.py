@@ -30,7 +30,7 @@ except ImportError:
 
 
 # Version
-__version__ = "3.0.0"
+__version__ = "5.0.0"
 
 # Block keywords that indicate a multi-line block is expected after colon
 _BLOCK_STARTERS = frozenset({

@@ -1,0 +1,215 @@
+// ============================================================
+// NUSADATA V4.0.0 — Demo Lengkap Fitur Baru
+// Lebih Mudah, Lebih Natural, Lebih Nusantara 🇮🇩
+// ============================================================
+// Fitur yang didemonstrasikan:
+//   1. Sleep           — tunggu N detik
+//   2. Exit            — keluar dari program
+//   3. Swap            — tukar a dan b
+//   4. Repeat N Times  — ulang N kali:
+//   5. Terbilang       — angka ke kata Indonesia
+//   6. Rupiah Format   — format mata uang Rupiah
+//   7. Tanggal/Hari    — info waktu Indonesia
+//   8. Sapaan          — salam otomatis
+//   9. Angka Acak      — bilangan random
+//  10. Provinsi        — daftar 34 provinsi
+//  11. Gabung/Pisah    — operasi string
+//  12. Cek Tipe        — tipe data
+//  13. Alias cetak     — cetak = tampilin
+// ============================================================
+
+// ============================================================
+// FITUR 1: Terbilang — Angka ke Kata Indonesia
+// ============================================================
+tampilin "=== FITUR 1: Terbilang ==="
+
+punya angka = 12345
+punya kata = terbilang(angka)
+tampilin teks(angka) + " = " + kata
+
+punya ribuan = 1000000
+punya kata_ribuan = terbilang(ribuan)
+tampilin teks(ribuan) + " = " + kata_ribuan
+
+punya juta = 2500000
+punya kata_juta = terbilang(juta)
+tampilin teks(juta) + " = " + kata_juta
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 2: Rupiah Format — Mata Uang Indonesia
+// ============================================================
+tampilin "=== FITUR 2: Rupiah Format ==="
+
+punya harga1 = 15000
+punya harga2 = 1500000
+punya harga3 = 25000000
+
+tampilin "Harga buah: " + rupiah(harga1)
+tampilin "Harga motor: " + rupiah(harga2)
+tampilin "Harga mobil: " + rupiah(harga3)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 3: Tanggal, Hari, Bulan — Info Waktu Nusantara
+// ============================================================
+tampilin "=== FITUR 3: Info Waktu ==="
+
+punya tgl = tanggal_sekarang
+punya hr = hari_ini
+punya bln = bulan_ini
+punya waktu = waktu_sekarang
+
+tampilin "Tanggal: " + tgl
+tampilin "Hari: " + hr
+tampilin "Bulan: " + bln
+tampilin "Waktu: " + waktu
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 4: Sapaan — Salam Otomatis
+// ============================================================
+tampilin "=== FITUR 4: Sapaan ==="
+
+punya salam = sapaan
+tampilin salam + "!"
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 5: Swap — Tukar Variabel
+// ============================================================
+tampilin "=== FITUR 5: Tukar Variabel ==="
+
+punya x = 10
+punya y = 20
+tampilin "Sebelum: x=" + teks(x) + " y=" + teks(y)
+
+tukar x dan y
+tampilin "Sesudah: x=" + teks(x) + " y=" + teks(y)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 6: Repeat N Times — Ulang N Kali
+// ============================================================
+tampilin "=== FITUR 6: Ulang N Kali ==="
+
+ulang 5 kali:
+    tampilin "Halo Nusantara ke-" + teks(_)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 7: Angka Acak — Bilangan Random
+// ============================================================
+tampilin "=== FITUR 7: Angka Acak ==="
+
+punya dadu = acak(6)
+tampilin "Lempar dadu: " + teks(dadu)
+
+punya undian = acak(1, 100)
+tampilin "Nomor undian: " + teks(undian)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 8: Provinsi Indonesia
+// ============================================================
+tampilin "=== FITUR 8: Provinsi Indonesia ==="
+
+punya daftar_prov = provinsi
+tampilin "Jumlah provinsi: " + teks(panjang(daftar_prov))
+tampilin "5 provinsi pertama:"
+
+ulang 5 kali:
+    tampilin "  " + teks(_ + 1) + ". " + daftar_prov[_]
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 9: Gabung & Pisah Teks
+// ============================================================
+tampilin "=== FITUR 9: Gabung & Pisah Teks ==="
+
+punya kata_kata = ["NUSA", "DATA", "BAHASA", "INDONESIA"]
+punya kalimat = gabung_teks(kata_kata, " ")
+tampilin "Gabung: " + kalimat
+
+punya kalimat2 = "Data,Kita,Bahasa,Kita"
+punya kata_pisah = pisah_teks(kalimat2, ",")
+tampilin "Pisah: " + teks(kata_pisah)
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 10: Cek Tipe
+// ============================================================
+tampilin "=== FITUR 10: Cek Tipe ==="
+
+punya angka = 42
+punya teks_val = "halo"
+punya des = 3.14
+punya daftar_val = [1, 2, 3]
+punya b = bener
+
+tampilin "42 -> " + cek tipe angka
+tampilin "\"halo\" -> " + cek tipe teks_val
+tampilin "3.14 -> " + cek tipe des
+tampilin "[1,2,3] -> " + cek tipe daftar_val
+tampilin "bener -> " + cek tipe b
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 11: Cetak (Alias Tampilin)
+// ============================================================
+tampilin "=== FITUR 11: Cetak ==="
+
+cetak "Ini pakai perintah CETAK!"
+cetak "Lebih pendek dari tampilin"
+
+tampilin ""
+
+
+// ============================================================
+// FITUR 12: Kombinasi — Program Utuh
+// ============================================================
+tampilin "=== FITUR 12: Kombinasi Semua Fitur ==="
+
+// Hitung total belanja
+punya belanja = [15000, 25000, 8000, 35000, 12000]
+punya total = 0
+
+setiap harga dalam belanja:
+    total += harga
+
+tampilin "Total belanja: " + rupiah(total)
+tampilin "Terbilang: " + terbilang(total)
+
+// Tampilkan info lengkap
+tampilin ""
+tampilin "Info Lengkap:"
+tampilin "  Hari: " + hari_ini + ", " + tanggal_sekarang
+tampilin "  Waktu: " + waktu_sekarang
+tampilin "  Sapaan: " + sapaan
+tampilin "  Acak: " + teks(acak(1000))
+
+tampilin ""
+tampilin "============================================"
+tampilin " Semua fitur V4.0.0 berhasil dijalankan!"
+tampilin " NUSADATA — Lebih Mudah, Lebih Nusantara"
+tampilin "============================================"

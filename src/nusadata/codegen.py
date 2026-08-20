@@ -133,6 +133,61 @@ class CodeGenerator:
             )
             all_code.append("")
 
+        # Add helper for terbilang if used
+        if any("__terbilang" in line for line in self._generated_code):
+            all_code.append(
+                "def __terbilang(n):\n"
+                "    if n == 0: return 'nol'\n"
+                "    satuan = ['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan']\n"
+                "    belasan = ['sepuluh','sebelas','dua belas','tiga belas','empat belas',\n"
+                "               'lima belas','enam belas','tujuh belas','delapan belas','sembilan belas']\n"
+                "    if n < 0: return 'negatif ' + __terbilang(-n)\n"
+                "    if n < 10: return satuan[n]\n"
+                "    if n < 20: return belasan[n - 10]\n"
+                "    if n < 100: return satuan[n // 10] + ' puluh' + (' ' + satuan[n % 10] if n % 10 else '')\n"
+                "    if n < 1000: return satuan[n // 100] + ' ratus' + (' ' + __terbilang(n % 100) if n % 100 else '')\n"
+                "    if n < 1000000: return __terbilang(n // 1000) + ' ribu' + (' ' + __terbilang(n % 1000) if n % 1000 else '')\n"
+                "    if n < 1000000000: return __terbilang(n // 1000000) + ' juta' + (' ' + __terbilang(n % 1000000) if n % 1000000 else '')\n"
+                "    return __terbilang(n // 1000000000) + ' miliar' + (' ' + __terbilang(n % 1000000000) if n % 1000000000 else '')"
+            )
+            all_code.append("")
+
+        # Add helper for hapus (delete) if used
+        if any("__hapus" in line for line in self._generated_code):
+            all_code.append(
+                "def __hapus(path):\n"
+                "    import os\n"
+                "    if os.path.exists(path): os.remove(path)\n"
+                "    else: raise FileNotFoundError(f'File tidak ditemukan: {path}')"
+            )
+            all_code.append("")
+
+        # Add helper for simpan (save) if used
+        if any("__simpan" in line for line in self._generated_code):
+            all_code.append(
+                "def __simpan(data, path):\n"
+                "    import json\n"
+                "    if hasattr(data, 'to_csv'): data.to_csv(path, index=False)\n"
+                "    elif isinstance(data, (dict, list)): json.dump(data, open(path, 'w'))\n"
+                "    else: open(path, 'w').write(str(data))"
+            )
+            all_code.append("")
+
+        # Add helper for angka_romawi if used
+        if any("__angka_romawi" in line for line in self._generated_code):
+            all_code.append(
+                "def __angka_romawi(n):\n"
+                "    vals = [1000,900,500,400,100,90,50,40,10,9,5,4,1]\n"
+                "    syms = ['M','CM','D','CD','C','XC','L','XL','X','IX','V','IV','I']\n"
+                "    result = ''\n"
+                "    for v, s in zip(vals, syms):\n"
+                "        while n >= v:\n"
+                "            result += s\n"
+                "            n -= v\n"
+                "    return result"
+            )
+            all_code.append("")
+
         # Add imports
         if self._imports:
             all_code.extend(sorted(set(self._imports)))
@@ -206,6 +261,20 @@ class CodeGenerator:
             NodeType.GLOBAL_STMT: self._gen_global,
             NodeType.NONLOCAL_STMT: self._gen_nonlocal,
             NodeType.SLICE: self._gen_slice,
+            # V4.0.0
+            NodeType.SLEEP_STMT: self._gen_sleep,
+            NodeType.EXIT_STMT: self._gen_exit,
+            NodeType.SWAP_STMT: self._gen_swap,
+            NodeType.REPEAT_N_LOOP: self._gen_repeat_n,
+            NodeType.CHECK_TYPE: self._gen_check_type,
+            NodeType.NUKE_LITERAL: self._gen_nusantara_literal,
+            NodeType.STR_JOIN: self._gen_str_join,
+            NodeType.STR_SPLIT: self._gen_str_split,
+            # V5.0.0
+            NodeType.JIKA_MAKA: self._gen_jika_maka,
+            NodeType.TIDAK_EXPR: self._gen_tidak_expr,
+            NodeType.STRING_OP: self._gen_string_op,
+            NodeType.NUKE_DATA: self._gen_nusantara_data,
         }
 
         generator = generators.get(node.type)
@@ -1235,3 +1304,257 @@ class CodeGenerator:
                 parts.append(self._generate_node(child))
         slice_str = ":".join(parts)
         return f"{obj}[{slice_str}]"
+
+    # =========================================================================
+    # V4.0.0 Feature Generators
+    # =========================================================================
+
+    def _gen_sleep(self, node: ASTNode) -> str:
+        """tunggu N → time.sleep(N)"""
+        self._imports.append("import time")
+        value = self._generate_node(node.children[0]) if node.children else "0"
+        return f"{self._indent()}time.sleep({value})"
+
+    def _gen_exit(self, node: ASTNode) -> str:
+        """keluar [code] → sys.exit(code)"""
+        self._imports.append("import sys")
+        if node.children:
+            code = self._generate_node(node.children[0])
+            return f"{self._indent()}sys.exit({code})"
+        return f"{self._indent()}sys.exit()"
+
+    def _gen_swap(self, node: ASTNode) -> str:
+        """tukar a dan b → a, b = b, a"""
+        names = node.data["names"]
+        swapped = ", ".join(reversed(names))
+        return f"{self._indent()}{', '.join(names)} = {swapped}"
+
+    def _gen_repeat_n(self, node: ASTNode) -> str:
+        """ulang N kali: body → for _ in range(N): body"""
+        count = self._generate_node(node.children[0])
+        lines = [f"{self._indent()}for _ in range({count}):"]
+        self._indent_level += 1
+        body_started = False
+        for child in node.children[1:]:
+            code = self._generate_node(child)
+            if code:
+                lines.append(code)
+                body_started = True
+        if not body_started:
+            lines.append(f"{self._indent()}pass")
+        self._indent_level -= 1
+        return "\n".join(lines)
+
+    def _gen_check_type(self, node: ASTNode) -> str:
+        """cek tipe expr → type(expr).__name__"""
+        expr = self._generate_node(node.children[0]) if node.children else "None"
+        return f"type({expr}).__name__"
+
+    def _gen_nusantara_literal(self, node: ASTNode) -> str:
+        """Nusantara built-in functions"""
+        func = node.data["func"]
+
+        if func == "terbilang":
+            if node.children:
+                expr = self._generate_node(node.children[0])
+                return f"__terbilang({expr})"
+            return "__terbilang"
+
+        if func == "rupiah":
+            if node.children:
+                expr = self._generate_node(node.children[0])
+                return f"__format_rupiah({expr})"
+            return "__format_rupiah"
+
+        if func == "tanggal_sekarang":
+            self._imports.append("import datetime")
+            return "datetime.datetime.now().strftime('%d %B %Y')"
+
+        if func == "hari_ini":
+            self._imports.append("import datetime")
+            return "['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'][datetime.datetime.now().weekday()]"
+
+        if func == "bulan_ini":
+            self._imports.append("import datetime")
+            return "['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][datetime.datetime.now().month - 1]"
+
+        if func == "waktu_sekarang":
+            self._imports.append("import datetime")
+            return "datetime.datetime.now().strftime('%H:%M:%S')"
+
+        if func == "sapaan":
+            self._imports.append("import datetime")
+            return "('Selamat pagi' if datetime.datetime.now().hour < 11 else 'Selamat siang' if datetime.datetime.now().hour < 15 else 'Selamat sore' if datetime.datetime.now().hour < 18 else 'Selamat malam')"
+
+        if func == "acak":
+            self._imports.append("import random")
+            if node.children:
+                args = [self._generate_node(c) for c in node.children]
+                if len(args) == 1:
+                    return f"random.randint(1, {args[0]})"
+                return f"random.randint({', '.join(args)})"
+            return "random.random()"
+
+        if func == "provinsi":
+            return (
+                "['Aceh','Sumatera Utara','Sumatera Barat','Riau','Jambi','Sumatera Selatan',"
+                "'Bengkulu','Lampung','Kep. Bangka Belitung','Kep. Riau','DKI Jakarta',"
+                "'Jawa Barat','Jawa Tengah','DI Yogyakarta','Jawa Timur','Banten',"
+                "'Bali','Nusa Tenggara Barat','Nusa Tenggara Timur','Kalimantan Barat',"
+                "'Kalimantan Tengah','Kalimantan Selatan','Kalimantan Timur','Kalimantan Utara',"
+                "'Sulawesi Utara','Sulawesi Tengah','Sulawesi Selatan','Sulawesi Tenggara',"
+                "'Gorontalo','Sulawesi Barat','Maluku','Maluku Utara','Papua Barat','Papua']"
+            )
+
+        return f"{func}()"
+
+    def _gen_str_join(self, node: ASTNode) -> str:
+        """gabung_teks(list, sep) → sep.join(list)"""
+        args = [self._generate_node(c) for c in node.children]
+        if len(args) == 2:
+            return f"{args[1]}.join({args[0]})"
+        if len(args) == 1:
+            return f"''.join({args[0]})"
+        return "''.join([])"
+
+    def _gen_str_split(self, node: ASTNode) -> str:
+        """pisah_teks(teks, delimiter) → teks.split(delimiter)"""
+        args = [self._generate_node(c) for c in node.children]
+        if len(args) == 2:
+            return f"{args[0]}.split({args[1]})"
+        if len(args) == 1:
+            return f"{args[0]}.split()"
+        return ""
+
+    # =========================================================================
+    # V5.0.0 Feature Generators
+    # =========================================================================
+
+    def _gen_jika_maka(self, node: ASTNode) -> str:
+        """jika expr maka stmt → if expr: stmt"""
+        condition = self._generate_node(node.children[0])
+        lines = [f"{self._indent()}if {condition}:"]
+        self._indent_level += 1
+        if len(node.children) > 1:
+            code = self._generate_node(node.children[1])
+            lines.append(code)
+        else:
+            lines.append(f"{self._indent()}pass")
+        self._indent_level -= 1
+        return "\n".join(lines)
+
+    def _gen_tidak_expr(self, node: ASTNode) -> str:
+        """tidak expr → not expr"""
+        expr = self._generate_node(node.children[0])
+        return f"not {expr}"
+
+    def _gen_string_op(self, node: ASTNode) -> str:
+        """String operation functions"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+
+        if func == "pencarian" and len(args) == 2:
+            # pencarian(teks, pola) → teks.find(pola)
+            return f"{args[0]}.find({args[1]})"
+        if func == "hitung_jumlah" and len(args) == 2:
+            # hitung(teks, sub) → teks.count(sub)
+            return f"{args[0]}.count({args[1]})"
+        if func == "gabung_list" and len(args) == 2:
+            # gabung(list1, list2) → list1 + list2
+            return f"{args[0]} + {args[1]}"
+        if func == "balik" and len(args) == 1:
+            # balik(list) → list[::-1] or reversed(list)
+            return f"{args[0]}[::-1]"
+        if func == "potong_teks" and len(args) >= 1:
+            # potong(teks) → teks.strip()
+            if len(args) == 1:
+                return f"{args[0]}.strip()"
+            return f"{args[0]}.strip({args[1]})"
+        if func == "ubah_teks" and len(args) == 3:
+            # ubah(teks, lama, baru) → teks.replace(lama, baru)
+            return f"{args[0]}.replace({args[1]}, {args[2]})"
+        if func == "mengandung" and len(args) == 2:
+            # mengandung(teks, sub) → sub in teks
+            return f"{args[1]} in {args[0]}"
+        if func == "dimulai_dengan" and len(args) == 2:
+            # dimulai(teks, prefix) → teks.startswith(prefix)
+            return f"{args[0]}.startswith({args[1]})"
+        if func == "diakhiri_dengan" and len(args) == 2:
+            # diakhiri(teks, suffix) → teks.endswith(suffix)
+            return f"{args[0]}.endswith({args[1]})"
+        if func == "kecilkan" and len(args) == 1:
+            # kecilkan(teks) → teks.lower()
+            return f"{args[0]}.lower()"
+        if func == "besarkan" and len(args) == 1:
+            # besarkan(teks) → teks.upper()
+            return f"{args[0]}.upper()"
+        return f"{func}({', '.join(args)})"
+
+    def _gen_nusantara_data(self, node: ASTNode) -> str:
+        """Nusantara data functions"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+
+        if func == "hari_libur":
+            return (
+                "{'1 Januari': 'Tahun Baru', '17 Agustus': 'Hari Kemerdekaan', '25 Desember': 'Natal', "
+                "'1 Mei': 'Hari Buruh', '1 Juni': 'Hari Lahir Pancasila', '15 Agustus': 'Isra Miraj', "
+                "'22 Desember': 'Maulid Nabi', '25 Januari': 'Tahun Baru Imlek', '29 Maret': 'Nyepi', "
+                "'10 April': 'Waisak', '1 Mei': 'Kenaikan Isa Almasih', '29 Juni': 'Idul Adha', "
+                "'30 Juni': 'Tahun Baru Islam', '17 Agustus': 'HUT RI'}"
+            )
+        if func == "provinsi_detail":
+            return (
+                "{'Aceh': {'ibu_kota': 'Banda Aceh', 'populasi': 5.3}, "
+                "'Sumatera Utara': {'ibu_kota': 'Medan', 'populasi': 14.8}, "
+                "'Sumatera Barat': {'ibu_kota': 'Padang', 'populasi': 5.5}, "
+                "'Riau': {'ibu_kota': 'Pekanbaru', 'populasi': 6.8}, "
+                "'Jambi': {'ibu_kota': 'Jambi', 'populasi': 3.6}, "
+                "'Sumatera Selatan': {'ibu_kota': 'Palembang', 'populasi': 8.4}, "
+                "'Bengkulu': {'ibu_kota': 'Bengkulu', 'populasi': 2.0}, "
+                "'Lampung': {'ibu_kota': 'Bandar Lampung', 'populasi': 9.0}, "
+                "'Kep. Bangka Belitung': {'ibu_kota': 'Pangkal Pinang', 'populasi': 1.5}, "
+                "'Kep. Riau': {'ibu_kota': 'Tanjung Pinang', 'populasi': 2.1}, "
+                "'DKI Jakarta': {'ibu_kota': 'Jakarta', 'populasi': 11.2}, "
+                "'Jawa Barat': {'ibu_kota': 'Bandung', 'populasi': 49.9}, "
+                "'Jawa Tengah': {'ibu_kota': 'Semarang', 'populasi': 37.0}, "
+                "'DI Yogyakarta': {'ibu_kota': 'Yogyakarta', 'populasi': 3.8}, "
+                "'Jawa Timur': {'ibu_kota': 'Surabaya', 'populasi': 40.7}, "
+                "'Banten': {'ibu_kota': 'Serang', 'populasi': 12.7}, "
+                "'Bali': {'ibu_kota': 'Denpasar', 'populasi': 4.3}, "
+                "'Nusa Tenggara Barat': {'ibu_kota': 'Mataram', 'populasi': 5.3}, "
+                "'Nusa Tenggara Timur': {'ibu_kota': 'Kupang', 'populasi': 5.6}, "
+                "'Kalimantan Barat': {'ibu_kota': 'Pontianak', 'populasi': 5.4}, "
+                "'Kalimantan Tengah': {'ibu_kota': 'Palangkaraya', 'populasi': 2.7}, "
+                "'Kalimantan Selatan': {'ibu_kota': 'Banjarmasin', 'populasi': 4.1}, "
+                "'Kalimantan Timur': {'ibu_kota': 'Samarinda', 'populasi': 3.8}, "
+                "'Kalimantan Utara': {'ibu_kota': 'Tanjung Selor', 'populasi': 0.7}, "
+                "'Sulawesi Utara': {'ibu_kota': 'Manado', 'populasi': 2.6}, "
+                "'Sulawesi Tengah': {'ibu_kota': 'Palu', 'populasi': 2.9}, "
+                "'Sulawesi Selatan': {'ibu_kota': 'Makassar', 'populasi': 9.1}, "
+                "'Sulawesi Tenggara': {'ibu_kota': 'Kendari', 'populasi': 2.6}, "
+                "'Gorontalo': {'ibu_kota': 'Gorontalo', 'populasi': 1.2}, "
+                "'Sulawesi Barat': {'ibu_kota': 'Mamuju', 'populasi': 1.4}, "
+                "'Maluku': {'ibu_kota': 'Ambon', 'populasi': 1.9}, "
+                "'Maluku Utara': {'ibu_kota': 'Sofifi', 'populasi': 1.3}, "
+                "'Papua Barat': {'ibu_kota': 'Manokwari', 'populasi': 1.1}, "
+                "'Papua': {'ibu_kota': 'Jayapura', 'populasi': 4.3}}"
+            )
+        if func == "format_indo" and args:
+            # format_indo(angka) → format angka gaya Indonesia (titik)
+            return f"f'{{int({args[0]}):,}}'.replace(',', '.')"
+        if func == "bulan_indo":
+            return "['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']"
+        if func == "hari_indo":
+            return "['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']"
+        if func == "angka_romawi" and args:
+            # angka_romawi(angka) → Roman numerals
+            return f"__angka_romawi({args[0]})"
+        return f"{func}()"
+
+    # =========================================================================
+    # Helper: terbilang function
+    # =========================================================================
+
+    def _needs_terbilang(self) -> bool:
+        return any("__terbilang" in line for line in self._generated_code)

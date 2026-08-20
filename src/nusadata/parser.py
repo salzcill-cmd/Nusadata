@@ -92,6 +92,22 @@ class NodeType(Enum):
     GLOBAL_STMT = auto()
     NONLOCAL_STMT = auto()
     SLICE = auto()
+    # V4.0.0
+    SLEEP_STMT = auto()       # tunggu N
+    EXIT_STMT = auto()        # keluar
+    SWAP_STMT = auto()        # tukar a dan b
+    REPEAT_N_LOOP = auto()    # ulang N kali:
+    ALIAS_STMT = auto()       # cetak/hapus/simp alias
+    CHECK_TYPE = auto()       # cek tipe expr
+    NUKE_LITERAL = auto()     # terbilang/rupiah/tanggal/hari/bulan/waktu/sapaan/acak/provinsi
+    STR_JOIN = auto()         # gabung_teks
+    STR_SPLIT = auto()        # pisah_teks
+
+    # V5.0.0
+    JIKA_MAKA = auto()        # jika expr maka stmt
+    TIDAK_EXPR = auto()       # tidak expr (natural not)
+    STRING_OP = auto()        # string operations
+    NUKE_DATA = auto()        # hari_libur/provinsi_detail/format_indo/etc
 
 
 @dataclass
@@ -233,11 +249,24 @@ class NusaParser:
         TokenType.JENIS, TokenType.SECARA,
     })
 
+    # V5 keywords that can also be used as function/variable names
+    _KEYWORDS_AS_IDENT = frozenset({
+        TokenType.UBAH, TokenType.GABUNG, TokenType.BALIK,
+        TokenType.POTONG, TokenType.HITUNG, TokenType.PENCARIAN,
+        TokenType.MENGANDUNG, TokenType.DIMULAI, TokenType.DIAKHIRI,
+        TokenType.KECILKAN, TokenType.BESARKAN,
+        TokenType.HARI_LIBUR, TokenType.PROVINSI_DETAIL,
+        TokenType.FORMAT_INDO, TokenType.BULAN_INDO, TokenType.HARI_INDO,
+        TokenType.ANGKA_ROMAWI, TokenType.TIDAK, TokenType.SELAMA,
+        TokenType.JIKA, TokenType.MAKA,
+    })
+
     def _expect_name(self) -> Token:
         """Expect an identifier OR a built-in keyword that can double as a name."""
         if self.current and (
             self.current.type == TokenType.IDENTIFIER
             or self.current.type in self._USABLE_AS_IDENT
+            or self.current.type in self._KEYWORDS_AS_IDENT
         ):
             return self._advance()
         expected = "IDENTIFIER"
@@ -344,6 +373,12 @@ class NusaParser:
 
         # Loop: ulang ... | setiap ...
         if tt == TokenType.ULANG:
+            # V4: Check for 'ulang N kali:' pattern first
+            peek1 = self._peek()
+            if peek1 and peek1.type in (TokenType.INTEGER, TokenType.IDENTIFIER):
+                peek2 = self._peek(2)
+                if peek2 and peek2.type == TokenType.KALI:
+                    return self._repeat_n_loop()
             return self._loop_statement()
         if tt == TokenType.SETIAP:
             return self._foreach_statement()
@@ -432,6 +467,57 @@ class NusaParser:
         # Nonlocal: nonlokal variabel
         if tt == TokenType.NONLOKAL:
             return self._nonlocal_statement()
+
+        # === V4.0.0 Features ===
+
+        # Sleep: tunggu N
+        if tt == TokenType.TUNGGU:
+            return self._sleep_statement()
+
+        # Exit: keluar
+        if tt == TokenType.KELUAR:
+            return self._exit_statement()
+
+        # Swap: tukar a dan b
+        if tt == TokenType.TUKAR:
+            return self._swap_statement()
+
+        # Cek type: cek tipe expr
+        if tt == TokenType.CEK:
+            return self._check_type_statement()
+
+        # Repeat N: ulang N kali: (special case of ulang)
+        if tt == TokenType.ULANG:
+            # Check if this is 'ulang N kali:' pattern
+            if self._peek() and self._peek().type == TokenType.INTEGER:
+                peek2 = self._peek(2)
+                if peek2 and peek2.type == TokenType.KALI:
+                    return self._repeat_n_loop()
+            return self._loop_statement()
+
+        # Nusantara builtins as statements: cetak/hapus/simp
+        if tt == TokenType.CETAK:
+            return self._print_statement()
+        if tt == TokenType.HAPUS:
+            return self._delete_statement()
+        if tt == TokenType.SIMPAN:
+            return self._save_statement()
+
+        # === V5.0.0 Features ===
+
+        # Jika...maka (natural if-then)
+        if tt == TokenType.JIKA:
+            return self._jika_maka_statement()
+
+        # Selama (natural while)
+        if tt == TokenType.SELAMA:
+            return self._selama_statement()
+
+        # Nusantara data builtins
+        if tt == TokenType.HARI_LIBUR:
+            return self._nusantara_data_statement()
+        if tt == TokenType.PROVINSI_DETAIL:
+            return self._nusantara_data_statement()
 
         # Default: expression statement or assignment
         return self._expression_statement()
@@ -855,7 +941,7 @@ class NusaParser:
     def _foreach_statement(self) -> ASTNode:
         """setiap item dalam iterable: body"""
         self._expect(TokenType.SETIAP)
-        var_name = self._expect(TokenType.IDENTIFIER).value
+        var_name = self._expect_name().value
         self._expect(TokenType.DALAM)
         iterable = self._expression()
         self._expect(TokenType.COLON)
@@ -1096,8 +1182,11 @@ class NusaParser:
         )
 
     def _print_statement(self) -> ASTNode:
-        """tampilin expr [\"sep\"] [end=\"\"]"""
-        tok = self._expect(TokenType.TAMPILIN)
+        """tampilin expr / cetak expr [\"sep\"] [end=\"\"]"""
+        if self.current and self.current.type == TokenType.CETAK:
+            tok = self._advance()
+        else:
+            tok = self._expect(TokenType.TAMPILIN)
         args = self._expression_list()
 
         return ASTNode(
@@ -1364,8 +1453,184 @@ class NusaParser:
         )
 
     # =========================================================================
-    # V3 Feature: Variable Declaration (with tuple unpacking support)
+    # V4.0.0 Feature Parsers
     # =========================================================================
+
+    def _sleep_statement(self) -> ASTNode:
+        """tunggu N → sleep(N)"""
+        tok = self._expect(TokenType.TUNGGU)
+        value = self._expression()
+        return ASTNode(
+            type=NodeType.SLEEP_STMT,
+            line=tok.line,
+            children=[value],
+        )
+
+    def _exit_statement(self) -> ASTNode:
+        """keluar [code] → exit(code)"""
+        tok = self._expect(TokenType.KELUAR)
+        code = None
+        if self.current and self.current.type not in (TokenType.NEWLINE, TokenType.EOF, TokenType.DEDENT):
+            code = self._expression()
+        node = ASTNode(type=NodeType.EXIT_STMT, line=tok.line)
+        if code:
+            node.add_child(code)
+        return node
+
+    def _swap_statement(self) -> ASTNode:
+        """tukar a dan b → a, b = b, a"""
+        tok = self._expect(TokenType.TUKAR)
+        name1 = self._expect_name().value
+        self._expect(TokenType.DAN)  # 'dan' keyword
+        name2 = self._expect_name().value
+        return ASTNode(
+            type=NodeType.SWAP_STMT,
+            data={"names": [name1, name2]},
+            line=tok.line,
+        )
+
+    def _check_type_statement(self) -> ASTNode:
+        """cek tipe expr → type(expr).__name__"""
+        tok = self._expect(TokenType.CEK)
+        # Skip 'tipe' keyword if present
+        if self.current and self.current.type == TokenType.IDENTIFIER and self.current.value == "tipe":
+            self._advance()
+        expr = self._expression()
+        return ASTNode(
+            type=NodeType.CHECK_TYPE,
+            line=tok.line,
+            children=[expr],
+        )
+
+    def _repeat_n_loop(self) -> ASTNode:
+        """ulang N kali: body → for _ in range(N): body"""
+        tok = self._expect(TokenType.ULANG)
+        count = self._expression()  # N
+        self._expect(TokenType.KALI)  # 'kali' keyword
+        self._expect(TokenType.COLON)
+        body = self._block()
+        node = ASTNode(
+            type=NodeType.REPEAT_N_LOOP,
+            line=tok.line,
+            children=[count] + body,
+        )
+        return node
+
+    def _delete_statement(self) -> ASTNode:
+        """hapus expr → del expr / os.remove(expr)"""
+        tok = self._expect(TokenType.HAPUS)
+        expr = self._expression()
+        return ASTNode(
+            type=NodeType.EXPRESSION_STMT,
+            line=tok.line,
+            children=[ASTNode(
+                type=NodeType.FUNCTION_CALL,
+                data={"name": "__hapus"},
+                line=tok.line,
+                children=[expr],
+            )],
+        )
+
+    def _save_statement(self) -> ASTNode:
+        """simp expr ke dest → save expr to dest"""
+        tok = self._expect(TokenType.SIMPAN)
+        data_expr = self._expression()
+        # Check for 'ke' keyword
+        if self.current and self.current.type == TokenType.IDENTIFIER and self.current.value == "ke":
+            self._advance()
+        dest = self._expression()
+        return ASTNode(
+            type=NodeType.EXPRESSION_STMT,
+            line=tok.line,
+            children=[ASTNode(
+                type=NodeType.FUNCTION_CALL,
+                data={"name": "__simpan"},
+                line=tok.line,
+                children=[data_expr, dest],
+            )],
+        )
+
+    # =========================================================================
+    # V5.0.0 Feature Parsers
+    # =========================================================================
+
+    def _jika_maka_statement(self) -> ASTNode:
+        """jika expr maka stmt / jika expr: body"""
+        tok = self._expect(TokenType.JIKA)
+        condition = self._expression()
+
+        # Check for 'maka' (one-liner if-then)
+        if self.current and self.current.type == TokenType.MAKA:
+            self._advance()  # consume 'maka'
+            body_stmt = self._statement()
+            node = ASTNode(type=NodeType.JIKA_MAKA, line=tok.line)
+            node.add_child(condition)
+            if body_stmt:
+                node.add_child(body_stmt)
+            return node
+
+        # Standard if: jika expr: body
+        self._expect(TokenType.COLON)
+        body = self._block()
+
+        node = ASTNode(type=NodeType.IF_STMT, line=tok.line)
+        node.add_child(condition)
+        node.children.extend(body)
+
+        self._skip_newlines()
+
+        # Check for 'atau jika' (elif)
+        while self.current and self.current.type == TokenType.ATAU_KALO:
+            elif_tok = self._advance()
+            elif_cond = self._expression()
+            self._expect(TokenType.COLON)
+            elif_body = self._block()
+            elif_node = ASTNode(
+                type=NodeType.ELIF_CLAUSE,
+                line=elif_tok.line,
+                children=[elif_cond] + elif_body,
+            )
+            node.add_child(elif_node)
+            self._skip_newlines()
+
+        # Check for 'jika tidak' or 'kalo_gak' (else)
+        if self.current and self.current.type == TokenType.KALO_GAK:
+            else_tok = self._advance()
+            self._expect(TokenType.COLON)
+            else_body = self._block()
+            else_node = ASTNode(
+                type=NodeType.ELSE_CLAUSE,
+                line=else_tok.line,
+                children=else_body,
+            )
+            node.add_child(else_node)
+
+        return node
+
+    def _selama_statement(self) -> ASTNode:
+        """selama expr: body (natural while)"""
+        tok = self._expect(TokenType.SELAMA)
+        condition = self._expression()
+        self._expect(TokenType.COLON)
+        body = self._block()
+
+        node = ASTNode(type=NodeType.WHILE_LOOP, line=tok.line)
+        node.add_child(condition)
+        node.children.extend(body)
+        return node
+
+    def _nusantara_data_statement(self) -> ASTNode:
+        """Nusantara data builtins as expressions"""
+        tok = self.current
+        func_name = tok.value
+        self._advance()
+
+        # These can also be used as variable assignments
+        return ASTNode(
+            type=NodeType.NUKE_DATA,
+            data={"func": func_name},
+            line=tok.line,
+        )
 
     def _expression_statement(self) -> ASTNode:
         """Expression or assignment."""
@@ -1516,6 +1781,15 @@ class NusaParser:
                 children=[operand],
             )
         if self.current and self.current.type == TokenType.BUKAN:
+            self._advance()
+            operand = self._unary()
+            return ASTNode(
+                type=NodeType.UNARY_EXPR,
+                data={"operator": "bukan"},
+                children=[operand],
+            )
+        # V5: 'tidak' as natural 'not'
+        if self.current and self.current.type == TokenType.TIDAK:
             self._advance()
             operand = self._unary()
             return ASTNode(
@@ -1694,6 +1968,146 @@ class NusaParser:
 
         # Identifier
         if tok.type == TokenType.IDENTIFIER:
+            self._advance()
+            return ASTNode(type=NodeType.IDENTIFIER, data={"name": tok.value}, line=tok.line)
+
+        # === V4.0.0 Nusantara Builtins as expressions ===
+        if tok.type == TokenType.TERBILANG:
+            self._advance()
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                expr = self._expression()
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "terbilang"}, line=tok.line, children=[expr])
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "terbilang"}, line=tok.line)
+        if tok.type == TokenType.RUPIAH_FMT:
+            self._advance()
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                expr = self._expression()
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "rupiah"}, line=tok.line, children=[expr])
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "rupiah"}, line=tok.line)
+        if tok.type == TokenType.TANGGAL_SKR:
+            self._advance()
+            self._match(TokenType.LPAREN)  # optional parens
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "tanggal_sekarang"}, line=tok.line)
+        if tok.type == TokenType.HARI_INI:
+            self._advance()
+            self._match(TokenType.LPAREN)
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "hari_ini"}, line=tok.line)
+        if tok.type == TokenType.BULAN_INI:
+            self._advance()
+            self._match(TokenType.LPAREN)
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "bulan_ini"}, line=tok.line)
+        if tok.type == TokenType.WAKTU_SKR:
+            self._advance()
+            self._match(TokenType.LPAREN)
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "waktu_sekarang"}, line=tok.line)
+        if tok.type == TokenType.SAPAAN:
+            self._advance()
+            self._match(TokenType.LPAREN)
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "sapaan"}, line=tok.line)
+        if tok.type == TokenType.ACAK:
+            self._advance()
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                args = [self._expression()]
+                while self._match(TokenType.COMMA):
+                    args.append(self._expression())
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "acak"}, line=tok.line, children=args)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "acak"}, line=tok.line)
+        if tok.type == TokenType.PROVINSI:
+            self._advance()
+            self._match(TokenType.LPAREN)
+            self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_LITERAL, data={"func": "provinsi"}, line=tok.line)
+        if tok.type == TokenType.GABUNG_TEKS:
+            self._advance()
+            self._expect(TokenType.LPAREN)
+            args = [self._expression()]
+            while self._match(TokenType.COMMA):
+                args.append(self._expression())
+            self._expect(TokenType.RPAREN)
+            return ASTNode(type=NodeType.STR_JOIN, line=tok.line, children=args)
+        if tok.type == TokenType.PISAH_TEKS:
+            self._advance()
+            self._expect(TokenType.LPAREN)
+            args = [self._expression()]
+            while self._match(TokenType.COMMA):
+                args.append(self._expression())
+            self._expect(TokenType.RPAREN)
+            return ASTNode(type=NodeType.STR_SPLIT, line=tok.line, children=args)
+
+        # V4: cek tipe expr → type(expr).__name__
+        if tok.type == TokenType.CEK:
+            self._advance()
+            # Skip 'tipe' keyword if present
+            if self.current and self.current.type == TokenType.IDENTIFIER and self.current.value == "tipe":
+                self._advance()
+            expr = self._expression()
+            return ASTNode(type=NodeType.CHECK_TYPE, line=tok.line, children=[expr])
+
+        # V5: Nusantara data builtins as expressions
+        nusantara_data_funcs = {
+            TokenType.HARI_LIBUR: "hari_libur",
+            TokenType.PROVINSI_DETAIL: "provinsi_detail",
+            TokenType.FORMAT_INDO: "format_indo",
+            TokenType.BULAN_INDO: "bulan_indo",
+            TokenType.HARI_INDO: "hari_indo",
+            TokenType.ANGKA_ROMAWI: "angka_romawi",
+        }
+        if tok.type in nusantara_data_funcs:
+            func = nusantara_data_funcs[tok.type]
+            self._advance()
+            # Check for parentheses (optional)
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                args = []
+                if self.current and self.current.type != TokenType.RPAREN:
+                    args.append(self._expression())
+                    while self._match(TokenType.COMMA):
+                        args.append(self._expression())
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.NUKE_DATA, data={"func": func}, line=tok.line, children=args)
+            return ASTNode(type=NodeType.NUKE_DATA, data={"func": func}, line=tok.line)
+
+        # V5: String operations as expressions
+        # Only match if followed by LPAREN with args (not empty parens like 'ubah()')
+        string_ops = {
+            TokenType.PENCARIAN: "pencarian",
+            TokenType.HITUNG: "hitung_jumlah",
+            TokenType.GABUNG: "gabung_list",
+            TokenType.BALIK: "balik",
+            TokenType.POTONG: "potong_teks",
+            TokenType.UBAH: "ubah_teks",
+            TokenType.MENGANDUNG: "mengandung",
+            TokenType.DIMULAI: "dimulai_dengan",
+            TokenType.DIAKHIRI: "diakhiri_dengan",
+            TokenType.KECILKAN: "kecilkan",
+            TokenType.BESARKAN: "besarkan",
+        }
+        if tok.type in string_ops and self._peek() and self._peek().type == TokenType.LPAREN:
+            # Check that it has at least one arg (not empty parens)
+            peek2 = self._peek(2)
+            if peek2 and peek2.type != TokenType.RPAREN:
+                func = string_ops[tok.type]
+                self._advance()
+                self._advance()  # consume LPAREN
+                args = [self._expression()]
+                while self._match(TokenType.COMMA):
+                    args.append(self._expression())
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.STRING_OP, data={"func": func}, line=tok.line, children=args)
+
+        # V5: Keywords that can also be used as identifiers (fallback)
+        if tok.type in self._KEYWORDS_AS_IDENT:
             self._advance()
             return ASTNode(type=NodeType.IDENTIFIER, data={"name": tok.value}, line=tok.line)
 
