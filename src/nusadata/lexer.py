@@ -171,6 +171,53 @@ class TokenType(Enum):
     KECILKAN = auto()      # kecilkan — lowercase
     BESARKAN = auto()      # besarkan — uppercase
 
+    # === Keyword V6.0.0 — Lebih Mudah ===
+    SELESAI = auto()       # selesai — end program
+    MULAI = auto()         # mulai — begin section
+    BERHENTI = auto()      # berhenti — break alternative
+    ULANGI = auto()        # ulangi — repeat alternative
+    MASUKAN = auto()       # masukan — input
+    TUNGGU_INPUT = auto()  # tunggu_input — wait for input
+
+    # === Keyword V6.0.0 — Lebih Natural ===
+    JIKA_SEMUA = auto()    # jika_semua — if all conditions
+    JIKA_ADA = auto()      # jika_ada — if any condition
+    APA_BENAR = auto()     # apa_benar — assert/validate
+    PASTIKAN_ADA = auto()  # pastikan_ada — ensure exists
+
+    # === Keyword V6.0.0 — Lebih Nusantara ===
+    PULAU = auto()         # pulau — list of Indonesian islands
+    SUKU = auto()          # suku — ethnic groups
+    BAHASA_DAERAH = auto() # bahasa_daerah — regional languages
+    MAKANAN_KHAS = auto()  # makanan_khas — traditional foods
+    SENJATA = auto()       # senjata_tradisional — traditional weapons
+    TARIAN = auto()        # tarian — traditional dances
+    BUDAYA = auto()        # budaya — cultural data
+    LAGU_DAERAH = auto()   # lagu_daerah — regional songs
+
+    # === Keyword V6.0.0 — Math Operations ===
+    PANGKAT = auto()       # pangkat — power
+    AKAR = auto()          # akar — square root
+    MODULO_KW = auto()     # modulo — modulo
+    MUTLAK = auto()        # mutlak — absolute value
+    BULATKAN = auto()      # bulatkan — round number
+    MAKSIMUM = auto()      # maksimum — max
+    MINIMUM = auto()      # minimum — min
+
+    # === Keyword V6.0.0 — List Operations ===
+    URUTKAN = auto()       # urutkan — sort
+    ACAK_ACAKAN = auto()   # acak_acakan — shuffle
+    HAPUS_DUPLIKAT = auto() # hapus_duplikat — remove duplicates
+    GABUNGKAN = auto()     # gabungkan — flatten/merge
+    SISIPKAN = auto()      # sisipkan — insert at position
+    HITUNG_ELEMEN = auto() # hitung_elemen — count elements
+
+    # === Keyword V6.0.0 — String Operations ===
+    POTONGAN = auto()      # potongan — substring
+    GANTI_SEMUA = auto()   # ganti_semua — replace all
+    MULAI_DENGAN = auto()  # mulai_dengan — starts with
+    AKHIRI_DENGAN = auto() # akhiri_dengan — ends with
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -394,6 +441,47 @@ _KEYWORDS: dict[str, TokenType] = {
     "diakhiri": TokenType.DIAKHIRI,
     "kecilkan": TokenType.KECILKAN,
     "besarkan": TokenType.BESARKAN,
+    # === Keyword V6.0.0 — Lebih Mudah ===
+    "selesai": TokenType.SELESAI,
+    "mulai": TokenType.MULAI,
+    "berhenti": TokenType.BERHENTI,
+    "ulangi": TokenType.ULANGI,
+    "masukan": TokenType.MASUKAN,
+    "tunggu_input": TokenType.TUNGGU_INPUT,
+    # === Keyword V6.0.0 — Lebih Natural ===
+    "jika_semua": TokenType.JIKA_SEMUA,
+    "jika_ada": TokenType.JIKA_ADA,
+    "apa_benar": TokenType.APA_BENAR,
+    "pastikan_ada": TokenType.PASTIKAN_ADA,
+    # === Keyword V6.0.0 — Lebih Nusantara ===
+    "pulau": TokenType.PULAU,
+    "suku": TokenType.SUKU,
+    "bahasa_daerah": TokenType.BAHASA_DAERAH,
+    "makanan_khas": TokenType.MAKANAN_KHAS,
+    "senjata": TokenType.SENJATA,
+    "tarian": TokenType.TARIAN,
+    "budaya": TokenType.BUDAYA,
+    "lagu_daerah": TokenType.LAGU_DAERAH,
+    # === Keyword V6.0.0 — Math Operations ===
+    "pangkat": TokenType.PANGKAT,
+    "akar": TokenType.AKAR,
+    "modulo": TokenType.MODULO_KW,
+    "mutlak": TokenType.MUTLAK,
+    "bulatkan": TokenType.BULATKAN,
+    "maksimum": TokenType.MAKSIMUM,
+    "minimum": TokenType.MINIMUM,
+    # === Keyword V6.0.0 — List Operations ===
+    "urutkan": TokenType.URUTKAN,
+    "acak_acakan": TokenType.ACAK_ACAKAN,
+    "hapus_duplikat": TokenType.HAPUS_DUPLIKAT,
+    "gabungkan": TokenType.GABUNGKAN,
+    "sisipkan": TokenType.SISIPKAN,
+    "hitung_elemen": TokenType.HITUNG_ELEMEN,
+    # === Keyword V6.0.0 — String Operations ===
+    "potongan": TokenType.POTONGAN,
+    "ganti_semua": TokenType.GANTI_SEMUA,
+    "mulai_dengan": TokenType.MULAI_DENGAN,
+    "akhiri_dengan": TokenType.AKHIRI_DENGAN,
 }
 
 

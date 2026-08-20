@@ -108,6 +108,14 @@ class NodeType(Enum):
     TIDAK_EXPR = auto()       # tidak expr (natural not)
     STRING_OP = auto()        # string operations
     NUKE_DATA = auto()        # hari_libur/provinsi_detail/format_indo/etc
+    # V6.0.0
+    END_STMT = auto()         # selesai — end program
+    BEGIN_STMT = auto()       # mulai — begin section
+    INPUT_STMT = auto()       # masukan — user input
+    ASSERT_STMT = auto()      # apa_benar — assert/validate
+    NUKE_MATH = auto()        # pangkat/akar/modulo/etc
+    NUKE_LIST_OP = auto()     # urutkan/acak_acakan/hapus_duplikat/etc
+    NUKE_STR_OP2 = auto()     # potongan/ganti_semua/mulai_dengan/akhiri_dengan
 
 
 @dataclass
@@ -259,6 +267,14 @@ class NusaParser:
         TokenType.FORMAT_INDO, TokenType.BULAN_INDO, TokenType.HARI_INDO,
         TokenType.ANGKA_ROMAWI, TokenType.TIDAK, TokenType.SELAMA,
         TokenType.JIKA, TokenType.MAKA,
+        TokenType.PULAU, TokenType.SUKU, TokenType.BAHASA_DAERAH,
+        TokenType.MAKANAN_KHAS, TokenType.SENJATA, TokenType.TARIAN,
+        TokenType.BUDAYA, TokenType.LAGU_DAERAH,
+        TokenType.PANGKAT, TokenType.AKAR, TokenType.MODULO_KW,
+        TokenType.MUTLAK, TokenType.BULATKAN, TokenType.MAKSIMUM, TokenType.MINIMUM,
+        TokenType.URUTKAN, TokenType.ACAK_ACAKAN, TokenType.HAPUS_DUPLIKAT,
+        TokenType.GABUNGKAN, TokenType.SISIPKAN, TokenType.HITUNG_ELEMEN,
+        TokenType.POTONGAN, TokenType.GANTI_SEMUA, TokenType.MULAI_DENGAN, TokenType.AKHIRI_DENGAN,
     })
 
     def _expect_name(self) -> Token:
@@ -518,6 +534,26 @@ class NusaParser:
             return self._nusantara_data_statement()
         if tt == TokenType.PROVINSI_DETAIL:
             return self._nusantara_data_statement()
+
+        # === V6.0.0 Features ===
+
+        # Selesai (end program)
+        if tt == TokenType.SELESAI:
+            self._advance()
+            return ASTNode(type=NodeType.END_STMT, line=self.current.line if self.current else 0)
+
+        # Mulai (begin section)
+        if tt == TokenType.MULAI:
+            self._advance()
+            return ASTNode(type=NodeType.BEGIN_STMT, line=self.current.line if self.current else 0)
+
+        # Masukan (user input)
+        if tt == TokenType.MASUKAN:
+            return self._input_statement()
+
+        # Apa benar (assert/validate)
+        if tt == TokenType.APA_BENAR:
+            return self._assert_v6_statement()
 
         # Default: expression statement or assignment
         return self._expression_statement()
@@ -1632,6 +1668,35 @@ class NusaParser:
             line=tok.line,
         )
 
+    # =========================================================================
+    # V6.0.0 Feature Parsers
+    # =========================================================================
+
+    def _input_statement(self) -> ASTNode:
+        """masukan "prompt" → input("prompt")"""
+        tok = self._expect(TokenType.MASUKAN)
+        prompt = None
+        if self.current and self.current.type not in (TokenType.NEWLINE, TokenType.EOF, TokenType.DEDENT):
+            prompt = self._expression()
+        node = ASTNode(type=NodeType.INPUT_STMT, line=tok.line)
+        if prompt:
+            node.add_child(prompt)
+        return node
+
+    def _assert_v6_statement(self) -> ASTNode:
+        """apa_benar expr → assert expr"""
+        tok = self._expect(TokenType.APA_BENAR)
+        expr = self._expression()
+        msg = None
+        # Check for optional message
+        if self.current and self.current.type not in (TokenType.NEWLINE, TokenType.EOF, TokenType.DEDENT):
+            msg = self._expression()
+        node = ASTNode(type=NodeType.ASSERT_STMT, line=tok.line)
+        node.add_child(expr)
+        if msg:
+            node.add_child(msg)
+        return node
+
     def _expression_statement(self) -> ASTNode:
         """Expression or assignment."""
         expr = self._postfix()
@@ -2105,6 +2170,76 @@ class NusaParser:
                     args.append(self._expression())
                 self._expect(TokenType.RPAREN)
                 return ASTNode(type=NodeType.STRING_OP, data={"func": func}, line=tok.line, children=args)
+
+        # V6: Math operations as expressions
+        math_ops = {
+            TokenType.PANGKAT: "pangkat",
+            TokenType.AKAR: "akar",
+            TokenType.MODULO_KW: "modulo",
+            TokenType.MUTLAK: "mutlak",
+            TokenType.BULATKAN: "bulatkan",
+            TokenType.MAKSIMUM: "maksimum",
+            TokenType.MINIMUM: "minimum",
+        }
+        if tok.type in math_ops and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = math_ops[tok.type]
+            self._advance()  # consume function name
+            self._expect(TokenType.LPAREN)  # consume (
+            args = self._argument_list()  # parse arguments properly
+            self._expect(TokenType.RPAREN)  # consume )
+            return ASTNode(type=NodeType.NUKE_MATH, data={"func": func}, line=tok.line, children=args)
+
+        # V6: List operations as expressions
+        list_ops = {
+            TokenType.URUTKAN: "urutkan",
+            TokenType.ACAK_ACAKAN: "acak_acakan",
+            TokenType.HAPUS_DUPLIKAT: "hapus_duplikat",
+            TokenType.GABUNGKAN: "gabungkan",
+            TokenType.SISIPKAN: "sisipkan",
+            TokenType.HITUNG_ELEMEN: "hitung_elemen",
+        }
+        if tok.type in list_ops and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = list_ops[tok.type]
+            self._advance()  # consume function name
+            self._expect(TokenType.LPAREN)  # consume (
+            args = self._argument_list()  # parse arguments properly
+            self._expect(TokenType.RPAREN)  # consume )
+            return ASTNode(type=NodeType.NUKE_LIST_OP, data={"func": func}, line=tok.line, children=args)
+
+        # V6: String operations as expressions
+        str_ops2 = {
+            TokenType.POTONGAN: "potongan",
+            TokenType.GANTI_SEMUA: "ganti_semua",
+            TokenType.MULAI_DENGAN: "mulai_dengan",
+            TokenType.AKHIRI_DENGAN: "akhiri_dengan",
+        }
+        if tok.type in str_ops2 and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = str_ops2[tok.type]
+            self._advance()  # consume function name
+            self._expect(TokenType.LPAREN)  # consume (
+            args = self._argument_list()  # parse arguments properly
+            self._expect(TokenType.RPAREN)  # consume )
+            return ASTNode(type=NodeType.NUKE_STR_OP2, data={"func": func}, line=tok.line, children=args)
+
+        # V6: Nusantara culture data
+        nusantara_culture = {
+            TokenType.PULAU: "pulau",
+            TokenType.SUKU: "suku",
+            TokenType.BAHASA_DAERAH: "bahasa_daerah",
+            TokenType.MAKANAN_KHAS: "makanan_khas",
+            TokenType.SENJATA: "senjata",
+            TokenType.TARIAN: "tarian",
+            TokenType.BUDAYA: "budaya",
+            TokenType.LAGU_DAERAH: "lagu_daerah",
+        }
+        if tok.type in nusantara_culture:
+            func = nusantara_culture[tok.type]
+            self._advance()
+            # Optional parens
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_DATA, data={"func": func}, line=tok.line)
 
         # V5: Keywords that can also be used as identifiers (fallback)
         if tok.type in self._KEYWORDS_AS_IDENT:

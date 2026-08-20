@@ -1,0 +1,108 @@
+// ============================================================
+// NUSADATA V6.0.0 — Lebih Mudah, Lebih Nusantara 🇮🇩
+// ============================================================
+
+// ============================================================
+// FITUR 1: Nusantara Culture Data
+// ============================================================
+tampilin "=== FITUR 1: Data Nusantara ==="
+
+punya daftar_pulau = pulau
+tampilin "Pulau Indonesia: " + teks(daftar_pulau)
+
+punya daftar_suku = suku
+tampilin "Suku Bangsa: " + teks(daftar_suku)
+
+punya daftar_bahasa = bahasa_daerah
+tampilin "Bahasa Daerah: " + teks(daftar_bahasa)
+
+punya daftar_makanan = makanan_khas
+tampilin "Makanan Khas: " + teks(daftar_makanan)
+
+punya daftar_senjata = senjata
+tampilin "Senjata Tradisional: " + teks(daftar_senjata)
+
+punya daftar_tarian = tarian
+tampilin "Tarian Tradisional: " + teks(daftar_tarian)
+
+punya data_budaya = budaya
+tampilin "Budaya: " + teks(data_budaya)
+
+punya daftar_lagu = lagu_daerah
+tampilin "Lagu Daerah: " + teks(daftar_lagu)
+
+tampilin ""
+
+// ============================================================
+// FITUR 2: Math Operations
+// ============================================================
+tampilin "=== FITUR 2: Operasi Matematika ==="
+
+punya power = pangkat(2, 10)
+tampilin "2^10 = " + teks(power)
+
+punya root = akar(16)
+tampilin "sqrt(16) = " + teks(root)
+
+punya mod = modulo(10, 3)
+tampilin "10 % 3 = " + teks(mod)
+
+punya abs_val = mutlak(-5)
+tampilin "|-5| = " + teks(abs_val)
+
+punya rounded = bulatkan(3.14159, 2)
+tampilin "round(3.14159, 2) = " + teks(rounded)
+
+punya mx = maksimum(10, 5, 8, 3, 7)
+tampilin "max(10,5,8,3,7) = " + teks(mx)
+
+punya mn = minimum(10, 5, 8, 3, 7)
+tampilin "min(10,5,8,3,7) = " + teks(mn)
+
+tampilin ""
+
+// ============================================================
+// FITUR 3: List Operations
+// ============================================================
+tampilin "=== FITUR 3: Operasi List ==="
+
+punya data = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+punya sorted_data = urutkan(data)
+tampilin "Sorted: " + teks(sorted_data)
+
+punya no_dup = hapus_duplikat(data)
+tampilin "No duplikat: " + teks(no_dup)
+
+punya count = hitung_elemen(data)
+tampilin "Jumlah elemen: " + teks(count)
+
+tampilin ""
+
+// ============================================================
+// FITUR 4: String Operations
+// ============================================================
+tampilin "=== FITUR 4: Operasi String ==="
+
+punya teks = "Halo Nusantara!"
+punya sub = potongan(teks, 0, 4)
+tampilin "Substring: " + sub
+
+punya replaced = ganti_semua(teks, "Nusantara", "Indonesia")
+tampilin "Replace: " + replaced
+
+punya starts = mulai_dengan(teks, "Halo")
+tampilin "Starts with 'Halo': " + teks(starts)
+
+punya ends = akhiri_dengan(teks, "!")
+tampilin "Ends with '!': " + teks(ends)
+
+tampilin ""
+
+// ============================================================
+// FITUR 5: Mulai & Selesai
+// ============================================================
+tampilin "=== FITUR 5: Mulai & Selesai ==="
+
+mulai
+tampilin "Program dimulai!"
+selesai

@@ -188,6 +188,17 @@ class CodeGenerator:
             )
             all_code.append("")
 
+        # Add helper for acak_acakan if used
+        if any("__acak_acakan" in line for line in self._generated_code):
+            all_code.append(
+                "def __acak_acakan(lst):\n"
+                "    import random\n"
+                "    result = list(lst)\n"
+                "    random.shuffle(result)\n"
+                "    return result"
+            )
+            all_code.append("")
+
         # Add imports
         if self._imports:
             all_code.extend(sorted(set(self._imports)))
@@ -275,6 +286,14 @@ class CodeGenerator:
             NodeType.TIDAK_EXPR: self._gen_tidak_expr,
             NodeType.STRING_OP: self._gen_string_op,
             NodeType.NUKE_DATA: self._gen_nusantara_data,
+            # V6.0.0
+            NodeType.END_STMT: self._gen_end,
+            NodeType.BEGIN_STMT: self._gen_begin,
+            NodeType.INPUT_STMT: self._gen_input,
+            NodeType.ASSERT_STMT: self._gen_assert_v6,
+            NodeType.NUKE_MATH: self._gen_nusantara_math,
+            NodeType.NUKE_LIST_OP: self._gen_nusantara_list_op,
+            NodeType.NUKE_STR_OP2: self._gen_nusantara_str_op2,
         }
 
         generator = generators.get(node.type)
@@ -1550,7 +1569,113 @@ class CodeGenerator:
         if func == "angka_romawi" and args:
             # angka_romawi(angka) → Roman numerals
             return f"__angka_romawi({args[0]})"
+        # V6: Nusantara culture data
+        if func == "pulau":
+            return "['Sumatera','Jawa','Kalimantan','Sulawesi','Papua','Bali','Nusa Tenggara','Maluku']"
+        if func == "suku":
+            return "['Jawa','Sunda','Madura','Minangkabau','Batak','Bugis','Aceh','Balinese','Papuan','Dayak','Banjar','Sasak','Makassar','Cirebon','Betawi']"
+        if func == "bahasa_daerah":
+            return "['Jawa','Sunda','Madura','Minangkabau','Batak','Bugis','Aceh','Balinese','Papuan','Dayak','Banjar','Sasak','Makassar','Cirebon','Betawi','Manado','Ambon','Toraja','Rejang','Melayu']"
+        if func == "makanan_khas":
+            return "{'Jawa': 'Rendang', 'Sunda': 'Nasi Timbel', 'Bali': 'Babi Guling', 'Padang': 'Rendang', 'Makassar': 'Coto Makassar', 'Manado': 'Tinutuan', 'Palembang': 'Pempek', 'Medan': 'Bika Ambon', 'Betawi': 'Kerak Telor', 'Solo': 'Selat Solo'}"
+        if func == "senjata":
+            return "['Keris (Jawa)', 'Rencong (Aceh)', 'Kujang (Sunda)', 'Badik (Bugis/Makassar)', 'Mandau (Dayak)', 'Kalewang (Toraja)', 'Sumpit (Dayak)']"
+        if func == "tarian":
+            return "['Tari Kecak (Bali)', 'Tari Saman (Aceh)', 'Tari Tor-Tor (Batak)', 'Tari Piring (Minang)', 'Tari Jaipong (Sunda)', 'Tari Gambyong (Jawa)', 'Tari Legong (Bali)', 'Tari Ratoh Jaroe (Aceh)', 'Tari Kolintang (Manado)']"
+        if func == "budaya":
+            return "{'Upacara': ['Tabuh Rah (Bali)', 'Rambu Solo (Toraja)', 'Etnis Kubu'], 'Arsitektur': ['Rumah Joglo (Jawa)', 'Rumah Gadang (Minang)', 'Tongkonan (Toraja)'], 'Seni': ['Batik (Jawa)', 'Tenun Ikat (NTT)', 'Songket (Sumatera)']}"
+        if func == "lagu_daerah":
+            return "{'Jawa': ['Gambang Kromong', 'Cublak-cublak Suweng'], 'Sunda': ['Es Lilin', 'Ampar-ampar Pisang'], 'Bali': ['Bunga Sandat', 'Janger'], 'Aceh': ['Bungong Seulanga', 'Peumulia Jamee'], 'Minang': ['Anak Daro', 'Pileuleuyang'], 'Batak': ['Anak Medan', 'Sigulempong']}"
         return f"{func}()"
+
+    # =========================================================================
+    # V6.0.0 Feature Generators
+    # =========================================================================
+
+    def _gen_end(self, node: ASTNode) -> str:
+        """selesai → sys.exit()"""
+        self._imports.append("import sys")
+        return f"{self._indent()}sys.exit()"
+
+    def _gen_begin(self, node: ASTNode) -> str:
+        """mulai → pass (section marker)"""
+        return f"{self._indent()}pass  # mulai"
+
+    def _gen_input(self, node: ASTNode) -> str:
+        """masukan "prompt" → input("prompt")"""
+        if node.children:
+            prompt = self._generate_node(node.children[0])
+            return f"input({prompt})"
+        return "input()"
+
+    def _gen_assert_v6(self, node: ASTNode) -> str:
+        """apa_benar expr [msg] → assert expr [msg]"""
+        expr = self._generate_node(node.children[0])
+        if len(node.children) > 1:
+            msg = self._generate_node(node.children[1])
+            return f"{self._indent()}assert {expr}, {msg}"
+        return f"{self._indent()}assert {expr}"
+
+    def _gen_nusantara_math(self, node: ASTNode) -> str:
+        """Math operations"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "pangkat" and len(args) == 2:
+            return f"{args[0]} ** {args[1]}"
+        if func == "akar" and args:
+            self._imports.append("import math")
+            return f"math.sqrt({args[0]})"
+        if func == "modulo" and len(args) == 2:
+            return f"{args[0]} % {args[1]}"
+        if func == "mutlak" and args:
+            self._imports.append("import math")
+            return f"abs({args[0]})"
+        if func == "bulatkan" and args:
+            if len(args) == 2:
+                return f"round({args[0]}, {args[1]})"
+            return f"round({args[0]})"
+        if func == "maksimum" and args:
+            return f"max({', '.join(args)})"
+        if func == "minimum" and args:
+            return f"min({', '.join(args)})"
+        return f"{func}({', '.join(args)})"
+
+    def _gen_nusantara_list_op(self, node: ASTNode) -> str:
+        """List operations"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "urutkan" and args:
+            if len(args) == 2:
+                return f"sorted({args[0]}, key=lambda x: x[{args[1]}])"
+            return f"sorted({args[0]})"
+        if func == "acak_acakan" and args:
+            self._imports.append("import random")
+            return f"__acak_acakan({args[0]})"
+        if func == "hapus_duplikat" and args:
+            return f"list(dict.fromkeys({args[0]}))"
+        if func == "gabungkan" and len(args) >= 2:
+            return f"[item for sublist in {args[0]} for item in sublist]"
+        if func == "sisipkan" and len(args) == 3:
+            return f"{args[0]}.insert({args[1]}, {args[2]})"
+        if func == "hitung_elemen" and args:
+            return f"len({args[0]})"
+        return f"{func}({', '.join(args)})"
+
+    def _gen_nusantara_str_op2(self, node: ASTNode) -> str:
+        """String operations V6"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "potongan" and len(args) == 3:
+            return f"{args[0]}[{args[1]}:{args[2]}]"
+        if func == "potongan" and len(args) == 2:
+            return f"{args[0]}[{args[1]}:]"
+        if func == "ganti_semua" and len(args) == 3:
+            return f"{args[0]}.replace({args[1]}, {args[2]})"
+        if func == "mulai_dengan" and len(args) == 2:
+            return f"{args[0]}.startswith({args[1]})"
+        if func == "akhiri_dengan" and len(args) == 2:
+            return f"{args[0]}.endswith({args[1]})"
+        return f"{func}({', '.join(args)})"
 
     # =========================================================================
     # Helper: terbilang function
