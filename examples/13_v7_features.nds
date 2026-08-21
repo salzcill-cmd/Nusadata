@@ -1,77 +1,110 @@
+// ============================================
 // NUSADATA V7.0.0 — Lebih Ekspresif & Nusantara
-// Demo program untuk semua fitur baru V7
+// Demo program untuk semua fitur baru
+// ============================================
+
+tampilin("🇮🇩 NUSADATA V7.0.0 — Lebih Ekspresif & Nusantara!\n")
 
 // ============================================
-// 1. FOR-RANGE LOOP (untuk i dari start sampai end)
+// 1. FOR-RANGE LOOP
 // ============================================
 tampilin("=== FOR-RANGE LOOP ===")
 
-punya jumlah = 0
+punya hasil = 0
 untuk i dari 1 sampai 11:
-    jumlah = jumlah + i
-tampilin("Jumlah 1-10:", jumlah)
+    hasil = hasil + i
+tampilin("Jumlah 1 sampai 10:", hasil)
 
 punya genap = []
 untuk i dari 0 sampai 20 step 2:
     genap.append(i)
 tampilin("Bilangan genap:", genap)
 
+// Nested for-range: membuat matriks
+punya matriks = []
+untuk i dari 1 sampai 4:
+    punya baris = []
+    untuk j dari 1 sampai 4:
+        baris.append(i * j)
+    matriks.append(baris)
+tampilin("Matriks perkalian 4x4:", matriks)
+
 // ============================================
-// 2. GUARD CLAUSE (kalau tidak kondisi lanjutkan)
+// 2. GUARD CLAUSE (kalau tidak ... lanjutkan)
 // ============================================
 tampilin("\n=== GUARD CLAUSE ===")
 
-punya positif = []
-untuk i dari -5 sampai 6:
-    kalau tidak i > 0:
-        lanjut
-    positif.append(i)
-tampilin("Positif saja:", positif)
-
-punya kelipatan3 = []
+// Filter bilangan ganjil dengan guard
+punya ganjil = []
 untuk i dari 1 sampai 20:
-    kalau tidak i % 3 == 0:
+    kalau tidak i % 2 == 1:
         lanjut
-    kelipatan3.append(i)
-tampilin("Kelipatan 3:", kelipatan3)
+    ganjil.append(i)
+tampilin("Bilangan ganjil 1-20:", ganjil)
+
+// Guard dengan break
+punya angka = []
+untuk i dari 0 sampai 100:
+    kalau tidak i < 10:
+        stop
+    angka.append(i)
+tampilin("Angka sebelum 10:", angka)
 
 // ============================================
 // 3. PIPE OPERATOR (|>)
 // ============================================
 tampilin("\n=== PIPE OPERATOR ===")
 
-punya data = [5, 3, 8, 1, 9, 2, 7, 4, 6]
+punya data = [3, 1, 4, 1, 5, 9, 2, 6, 5]
 punya terurut = data |> urutkan()
 tampilin("Terurut:", terurut)
 
-// ============================================
-// 4. DATA NUSANTARA V7
-// ============================================
-tampilin("\n=== DATA NUSANTARA V7 ===")
+punya unik = data |> hapus_duplikat()
+tampilin("Unik:", unik)
 
+punya banyak = data |> hitung_elemen()
+tampilin("Jumlah elemen:", banyak)
+
+// ============================================
+// 4. DATA NUSANTARA
+// ============================================
+tampilin("\n=== DATA NUSANTARA ===")
+
+// Mata uang dunia
 punya mu = mata_uang
 tampilin("Mata uang Indonesia:", mu["IDR"])
 tampilin("Mata uang Jepang:", mu["JPY"])
 
+// Pahlawan nasional
 punya p = pahlawan
-tampilin("Jumlah pahlawan nasional:", panjang(p))
-tampilin("Pahlawan pertama:", p[0])
+tampilin("Jumlah pahlawan:", panjang(p))
+tampilin("3 Pahlawan pertama:", p[0], ",", p[1], ",", p[2])
 
+// Tokoh bangsa
 punya tb = tokoh_bangsa
-tampilin("Penemu pendidikan:", tb["Penemu"])
+tampilin("Tokoh sains Indonesia:", tb["Sains"])
 
+// Bahasa pemrograman
 punya bp = bahasa_pemrograman
-tampilin("Bahasa pemrograman Nusantara:", bp["NUSADATA"])
+tampilin("Asal NUSADATA:", bp["NUSADATA"])
 
+// Pulau nusantara
 punya pn = pulau_nusantara
-tampilin("Pulau terbesar Kalimantan:", pn["Kalimantan"], "km2")
+tampilin("Luas Kalimantan:", pn["Kalimantan"], "km2")
 
+// Provinsi lengkap
 punya pl = provinsi_lengkap
 tampilin("Ibu kota Aceh:", pl["Aceh"]["ibu_kota"])
 
-punya tt = tarian_tradisional
-tampilin("Tari terkenal dari Aceh:", tt["Tari Saman"])
+// Suku bangsa
+punya sb = suku_bangsa
+tampilin("Suku terbesar:", "Jawa", sb["Jawa"], "%")
 
+// Tarian tradisional
+punya tt = tarian_tradisional
+tampilin("Tari dari Aceh:", tt["Tari Saman"])
+
+// Makanan nusantara
 punya mn = makanan_nusantara
 tampilin("Makanan terkenal Padang:", mn["Rendang"])
 
@@ -80,14 +113,14 @@ tampilin("Makanan terkenal Padang:", mn["Rendang"])
 // ============================================
 tampilin("\n=== MATH LANJUTAN ===")
 
-punya x = logaritma(1000, 10)
-tampilin("log10(1000):", x)
+punya log_val = logaritma(1000, 10)
+tampilin("log10(1000):", log_val)
 
-punya s = sin(3.14159265 / 2)
-tampilin("sin(pi/2):", s)
+punya sin_val = sin(3.141592653589793 / 2)
+tampilin("sin(pi/2):", sin_val)
 
-punya c = cos(0)
-tampilin("cos(0):", c)
+punya cos_val = cos(0)
+tampilin("cos(0):", cos_val)
 
 punya inf = tak_hingga
 tampilin("Tak hingga:", inf)
@@ -97,8 +130,8 @@ tampilin("Tak hingga:", inf)
 // ============================================
 tampilin("\n=== FILE I/O ===")
 
-tulis_file("/tmp/nusadata_test.txt", "Halo dari NUSADATA V7!")
-punya isi = baca_file("/tmp/nusadata_test.txt")
+tulis_file("/tmp/nusadata_v7.txt", "Halo dari NUSADATA V7! 🇮🇩")
+punya isi = baca_file("/tmp/nusadata_v7.txt")
 tampilin("Isi file:", isi)
 
 // ============================================
@@ -117,19 +150,17 @@ tampilin("Semua angka:", semua_angka)
 // ============================================
 tampilin("\n=== KOMBINASI ===")
 
-punya matriks = []
-untuk i dari 0 sampai 3:
-    punya baris = []
-    untuk j dari 0 sampai 3:
-        baris.append(i * 3 + j)
-    matriks.append(baris)
-tampilin("Matriks 3x3:", matriks)
-
-punya jumlah_genap = 0
-untuk i dari 0 sampai 20:
-    kalau tidak i % 2 == 0:
+// Program sederhana: mencari bilangan prima
+punya prima = []
+untuk kandidat dari 2 sampai 30:
+    punya is_prima = bener
+    untuk pembagi dari 2 sampai kandidat:
+        kalau tidak kandidat % pembagi != 0:
+            is_prima = salah
+            stop
+    kalau tidak is_prima:
         lanjut
-    jumlah_genap = jumlah_genap + i
-tampilin("Jumlah genap 0-20:", jumlah_genap)
+    prima.append(kandidat)
+tampilin("Bilangan prima 2-30:", prima)
 
-tampilin("\n=== SELESAI! NUSADATA V7.0.0 Berjalan! ===")
+tampilin("\n🇮🇩 NUSADATA V7.0.0 — Semua fitur berjalan sempurna!")
