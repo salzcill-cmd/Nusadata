@@ -2413,6 +2413,48 @@ class NusaParser:
                 self._match(TokenType.RPAREN)
             return ASTNode(type=NodeType.NUKE_DATA_V7, data={"func": func}, line=tok.line)
 
+        # V8: Comprehensive Nusantara data
+        nusantara_v8 = {
+            TokenType.GUNUNG: "gunung",
+            TokenType.SUNGAI: "sungai",
+            TokenType.DANAU: "danau",
+            TokenType.PANTAI: "pantai",
+            TokenType.TAMAN_NASIONAL: "taman_nasional",
+            TokenType.KERAJAAN: "kerajaan",
+            TokenType.PENEMUAN: "penemuan",
+            TokenType.UNIVERSITAS: "universitas",
+            TokenType.LIGA: "liga",
+            TokenType.MASKAPAI: "maskapai",
+            TokenType.EKSPOR: "ekspor",
+            TokenType.FLORA: "flora",
+            TokenType.FAUNA: "fauna",
+        }
+        if tok.type in nusantara_v8:
+            func = nusantara_v8[tok.type]
+            self._advance()
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_DATA_V7, data={"func": func}, line=tok.line)
+
+        # V8: Data processing functions
+        data_ops = {
+            TokenType.FILTER_DATA: "filter_data",
+            TokenType.SORT_DATA: "sort_data",
+            TokenType.GROUP_DATA: "group_data",
+            TokenType.STATISTIK: "statistik",
+            TokenType.FORMAT_TABEL: "format_tabel",
+            TokenType.CARI_DATA: "cari_data",
+            TokenType.GABUNG_DATA: "gabung_data",
+        }
+        if tok.type in data_ops and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = data_ops[tok.type]
+            self._advance()
+            self._expect(TokenType.LPAREN)
+            args = self._argument_list()
+            self._expect(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_DATA_V7, data={"func": func}, line=tok.line, children=args)
+
         # V7: Math advanced functions
         math_v7 = {
             TokenType.LOGARITMA: "logaritma",

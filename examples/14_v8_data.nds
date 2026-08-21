@@ -1,0 +1,103 @@
+// ============================================
+// NUSADATA V8.0.0 — Data Mega Upgrade
+// ============================================
+
+tampilin("🇮🇩 NUSADATA V8.0.0 — Data Mega Upgrade!\n")
+
+// ============================================
+// 1. DATA GEOGRAFI
+// ============================================
+tampilin("=== DATA GEOGRAFI ===")
+
+punya g = gunung
+tampilin("Gunung tertinggi:", g[0]["nama"], "-", g[0]["tinggi"], "m")
+tampilin("Jumlah gunung:", panjang(g))
+
+punya s = sungai
+tampilin("\nSungai terpanjang:", s[0]["nama"], "-", s[0]["panjang"], "km")
+
+punya d = danau
+tampilin("\nDanau terbesar:", d[0]["nama"], "-", d[0]["luas"], "km2")
+
+punya p = pantai
+tampilin("\nPantai terkenal:", p[0]["nama"], "-", p[0]["lokasi"])
+
+punya tn = taman_nasional
+tampilin("\nTaman nasional terluas:", tn[4]["nama"], "-", tn[4]["luas_km2"], "km2")
+
+// ============================================
+// 2. DATA SEJARAH & BUDAYA
+// ============================================
+tampilin("\n=== DATA SEJARAH ===")
+
+punya k = kerajaan
+tampilin("Kerajaan pertama:", k[0]["nama"], "-", k[0]["masa"])
+tampilin("Majapahit:", k[1]["nama"], "pusat:", k[1]["pusat"])
+
+punya pen = penemuan
+tampilin("\nPenemuan:", pen[0]["nama"], "oleh:", pen[0]["penemu"])
+
+// ============================================
+// 3. DATA EKONOMI
+// ============================================
+tampilin("\n=== DATA EKONOMI ===")
+
+punya u = universitas
+tampilin("Universitas terbaik:", u[0]["nama"], "-", u[0]["kota"])
+
+punya l = liga
+tampilin("\nKlub Liga 1:", l[0]["nama"], "-", l[0]["kota"])
+
+punya m = maskapai
+tampilin("\nMaskapai terbesar:", m[0]["nama"], "kode:", m[0]["kode"])
+
+punya e = ekspor
+tampilin("\nEkspor terbesar:", e[1]["komoditas"], "-", e[1]["nilai_miliar_usd"], "miliar USD")
+
+// ============================================
+// 4. DATA ALAM
+// ============================================
+tampilin("\n=== DATA ALAM ===")
+
+punya fl = flora
+tampilin("Flora unik:", fl[0]["nama"], "-", fl[0]["kategori"])
+
+punya fa = fauna
+tampilin("\nFauna endemik:", fa[0]["nama"], "-", fa[0]["status"])
+
+// ============================================
+// 5. DATA PROCESSING
+// ============================================
+tampilin("\n=== DATA PROCESSING ===")
+
+// Filter fauna kritis
+punya kritis = filter_data(fa, "status", "Kritis")
+tampilin("Fauna kritis:", kritis)
+
+// Sort gunung by tinggi
+punya sort_gunung = sort_data(g, "tinggi")
+tampilin("Gunung terpendek:", sort_gunung[0]["nama"])
+
+// Statistik tinggi gunung
+punya tinggi_list = []
+untuk i dari 0 sampai panjang(g):
+    tinggi_list.append(g[i]["tinggi"])
+punya stats = statistik(tinggi_list)
+tampilin("\nStatistik tinggi gunung:")
+tampilin("  Min:", stats["min"], "m")
+tampilin("  Max:", stats["max"], "m")
+tampilin("  Rata-rata:", stats["rata_rata"], "m")
+
+// Cari data
+punya jawa = cari_data(g, "Jawa")
+tampilin("\nGunung di Jawa:", panjang(jawa), "gunung")
+
+// Gabung data
+punya gabungan = gabung_data(g, s)
+tampilin("\nTotal gabungan gunung+sungai:", panjang(gabungan), "data")
+
+// Filter ekspor > 10 miliar
+punya besar = filter_data(e, "nilai_miliar_usd", 32.7)
+tampilin("\nEkspor terbesar:", besar)
+
+tampilin("\n🇮🇩 NUSADATA V8.0.0 — Semua data Indonesia tersedia!")

@@ -1763,8 +1763,9 @@ class CodeGenerator:
         return f"{self._indent()}if not ({cond}): continue"
 
     def _gen_nusantara_v7(self, node: ASTNode) -> str:
-        """Nusantara V7 data: mata_uang/pahlawan/tokoh_bangsa/etc"""
+        """Nusantara V7+ data: mata_uang/pahlawan/etc + V8 data processing"""
         func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
         if func == "mata_uang":
             return "{'IDR': 'Rupiah', 'USD': 'Dollar', 'EUR': 'Euro', 'GBP': 'Pound Sterling', 'JPY': 'Yen', 'SGD': 'Dollar Singapura', 'MYR': 'Ringgit Malaysia', 'AUD': 'Dollar Australia', 'CNY': 'Yuan', 'KRW': 'Won', 'SAR': 'Riyal Saudi', 'AED': 'Dirham Uni Emirat'}"
         if func == "pahlawan":
@@ -1783,6 +1784,55 @@ class CodeGenerator:
             return "{'Tari Kecak': 'Bali', 'Tari Saman': 'Aceh', 'Tari Tor-Tor': 'Batak', 'Tari Piring': 'Minang', 'Tari Jaipong': 'Sunda', 'Tari Gambyong': 'Jawa', 'Tari Legong': 'Bali', 'Tari Ratoh Jaroe': 'Aceh', 'Tari Kolintang': 'Manado', 'Tari Merak': 'Sunda', 'Tari Gending Sriwijaya': 'Palembang'}"
         if func == "makanan_nusantara":
             return "{'Rendang': 'Padang', 'Nasi Goreng': 'Jawa', 'Sate': 'Jawa', 'Gudeg': 'Yogyakarta', 'Pempek': 'Palembang', 'Coto Makassar': 'Makassar', 'Tinutuan': 'Manado', 'Babi Guling': 'Bali', 'Ayam Betutu': 'Bali', 'Kerak Telor': 'Jakarta', 'Bika Ambon': 'Medan', 'Papeda': 'Papua/Maluku', 'Lontong Balap': 'Surabaya', 'Rawon': 'Surabaya', 'Martabak': 'Betawi'}"
+        # === V8: Comprehensive Nusantara Data ===
+        if func == "gunung":
+            return "[{'nama': 'Puncak Jaya', 'tinggi': 4884, 'pulau': 'Papua'}, {'nama': 'Kerinci', 'tinggi': 3805, 'pulau': 'Sumatera'}, {'nama': 'Rinjani', 'tinggi': 3726, 'pulau': 'Lombok'}, {'nama': 'Semeru', 'tinggi': 3676, 'pulau': 'Jawa'}, {'nama': 'Sukarno', 'tinggi': 3025, 'pulau': 'Sulawesi'}, {'nama': 'Merbabu', 'tinggi': 3145, 'pulau': 'Jawa'}, {'nama': 'Arjuno', 'tinggi': 3339, 'pulau': 'Jawa'}, {'nama': 'Slamet', 'tinggi': 3428, 'pulau': 'Jawa'}, {'nama': 'Lawu', 'tinggi': 3265, 'pulau': 'Jawa'}, {'nama': 'Dempo', 'tinggi': 3173, 'pulau': 'Sumatera'}, {'nama': 'Bukit Raya', 'tinggi': 2278, 'pulau': 'Kalimantan'}, {'nama': 'Binaiya', 'tinggi': 3027, 'pulau': 'Maluku'}, {'nama': 'Tambora', 'tinggi': 2850, 'pulau': 'Sumbawa'}, {'nama': 'Tangkuban Parahu', 'tinggi': 2084, 'pulau': 'Jawa'}, {'nama': 'Kelimutu', 'tinggi': 1639, 'pulau': 'Flores'}]"
+        if func == "sungai":
+            return "[{'nama': 'Kapuas', 'panjang': 1143, 'pulau': 'Kalimantan'}, {'nama': 'Mahakam', 'panjang': 920, 'pulau': 'Kalimantan'}, {'nama': 'Barito', 'panjang': 900, 'pulau': 'Kalimantan'}, {'nama': 'Musi', 'panjang': 750, 'pulau': 'Sumatera'}, {'nama': 'Batanghari', 'panjang': 800, 'pulau': 'Sumatera'}, {'nama': 'Solo', 'panjang': 600, 'pulau': 'Jawa'}, {'nama': 'Brantas', 'panjang': 320, 'pulau': 'Jawa'}, {'nama': 'Progo', 'panjang': 200, 'pulau': 'Jawa'}, {'nama': 'Mamberamo', 'panjang': 670, 'pulau': 'Papua'}, {'nama': 'Rajang', 'panjang': 563, 'pulau': 'Sulawesi'}]"
+        if func == "danau":
+            return "[{'nama': 'Toba', 'luas': 1130, 'pulau': 'Sumatera'}, {'nama': 'Matano', 'luas': 160, 'pulau': 'Sulawesi'}, {'nama': 'Poso', 'luas': 150, 'pulau': 'Sulawesi'}, {'nama': 'Sentani', 'luas': 104, 'pulau': 'Papua'}, {'nama': 'Towuti', 'luas': 56, 'pulau': 'Sulawesi'}, {'nama': 'Singkarak', 'luas': 108, 'pulau': 'Sumatera'}, {'nama': 'Maninjau', 'luas': 100, 'pulau': 'Sumatera'}, {'nama': 'Batur', 'luas': 16, 'pulau': 'Bali'}, {'nama': 'Kerinci', 'luas': 7, 'pulau': 'Jambi'}, {'nama': 'Segara Anak', 'luas': 10, 'pulau': 'Lombok'}]"
+        if func == "pantai":
+            return "[{'nama': 'Kuta', 'lokasi': 'Bali', 'terkenal': 'Selancar'}, {'nama': 'Nusa Dua', 'lokasi': 'Bali', 'terkenal': 'Resort'}, {'nama': 'Tanah Lot', 'lokasi': 'Bali', 'terkenal': 'Pura Laut'}, {'nama': 'Parangtritis', 'lokasi': 'Yogyakarta', 'terkenal': 'Mitos Ratu Kidul'}, {'nama': 'Carita', 'lokasi': 'Banten', 'terkenal': 'Snorkeling'}, {'nama': 'Pandawa', 'lokasi': 'Bali', 'terkenal': 'Karang'}, {'nama': 'Sanur', 'lokasi': 'Bali', 'terkenal': 'Sunrise'}, {'nama': 'Ora', 'lokasi': 'Maluku', 'terkenal': 'Air Jernih'}, {'nama': 'Nihiwatu', 'lokasi': 'NTT', 'terkenal': 'Selancar Ekstrem'}, {'nama': 'Klayar', 'lokasi': 'Jawa Timur', 'terkenal': 'Seruling Laut'}, {'nama': 'Benteng', 'lokasi': 'Makassar', 'terkenal': 'Benteng Penjuru'}, {'nama': 'Losari', 'lokasi': 'Makassar', 'terkenal': 'Sunset'}, {'nama': 'Ancol', 'lokasi': 'Jakarta', 'terkenal': 'Taman Hiburan'}, {'nama': 'Pelabuhan Ratu', 'lokasi': 'Jawa Barat', 'terkenal': 'Selancar'}, {'nama': 'Tabuhan', 'lokasi': 'Banyuwangi', 'terkenal': 'Pulau Kecil'}]"
+        if func == "taman_nasional":
+            return "[{'nama': 'Komodo', 'lokasi': 'NTT', 'luas_km2': 1733}, {'nama': 'Leuser', 'lokasi': 'Aceh/Sumut', 'luas_km2': 9500}, {'nama': 'Ujung Kulon', 'lokasi': 'Banten', 'luas_km2': 1206}, {'nama': 'Bunaken', 'lokasi': 'Sulut', 'luas_km2': 890}, {'nama': 'Lorentz', 'lokasi': 'Papua', 'luas_km2': 25056}, {'nama': 'Rinjani', 'lokasi': 'NTB', 'luas_km2': 413}, {'nama': 'Bromo Tengger Semeru', 'lokasi': 'Jawa Timur', 'luas_km2': 503}, {'nama': 'Kerinci Seblat', 'lokasi': 'Sumatera', 'luas_km2': 13791}, {'nama': 'Baluran', 'lokasi': 'Jawa Timur', 'luas_km2': 250}, {'nama': 'Tanjung Puting', 'lokasi': 'Kalimantan', 'luas_km2': 4150}]"
+        if func == "kerajaan":
+            return "[{'nama': 'Sriwijaya', 'masa': '7-13 M', 'pusat': 'Palembang'}, {'nama': 'Majapahit', 'masa': '1293-1527', 'pusat': 'Trowulan'}, {'nama': 'Mataram Islam', 'masa': '1587-1755', 'pusat': 'Yogyakarta'}, {'nama': 'Demak', 'masa': '1475-1554', 'pusat': 'Demak'}, {'nama': 'Pajajaran', 'masa': '1333-1579', 'pusat': 'Bogor'}, {'nama': 'Singasari', 'masa': '1222-1292', 'pusat': 'Malang'}, {'nama': 'Kutai', 'masa': '400 M', 'pusat': 'Kalimantan'}, {'nama': 'Tarumanagara', 'masa': '358-669', 'pusat': 'Jawa Barat'}, {'nama': 'Gowa-Tallo', 'masa': '1300-1900', 'pusat': 'Makassar'}, {'nama': 'Aceh', 'masa': '1496-1903', 'pusat': 'Banda Aceh'}, {'nama': 'Ternate', 'masa': '1257-1914', 'pusat': 'Maluku'}, {'nama': 'Bone', 'masa': '1300-sekarang', 'pusat': 'Sulawesi Selatan'}]"
+        if func == "universitas":
+            return "[{'nama': 'UI', 'kota': 'Jakarta', 'didirikan': 1950}, {'nama': 'UGM', 'kota': 'Yogyakarta', 'didirikan': 1949}, {'nama': 'ITB', 'kota': 'Bandung', 'didirikan': 1920}, {'nama': 'IPB', 'kota': 'Bogor', 'didirikan': 1963}, {'nama': 'ITS', 'kota': 'Surabaya', 'didirikan': 1960}, {'nama': 'UGM', 'kota': 'Yogyakarta', 'didirikan': 1949}, {'nama': 'Unair', 'kota': 'Surabaya', 'didirikan': 1954}, {'nama': 'Undip', 'kota': 'Semarang', 'didirikan': 1957}, {'nama': 'Unhas', 'kota': 'Makassar', 'didirikan': 1956}, {'nama': 'Unpad', 'kota': 'Bandung', 'didirikan': 1957}]"
+        if func == "liga":
+            return "[{'nama': 'Persib', 'kota': 'Bandung', ' stadion': 'Gelora Bandung'}, {'nama': 'Arema', 'kota': 'Malang', 'stadion': 'Kanjuruhan'}, {'nama': 'Persebaya', 'kota': 'Surabaya', 'stadion': 'Gelora Bung Tomo'}, {'nama': 'Persija', 'kota': 'Jakarta', 'stadion': 'Gelora Bung Karno'}, {'nama': 'Bali United', 'kota': 'Bali', 'stadion': 'Kapten I Wayan Dipta'}, {'nama': 'Madura United', 'kota': 'Pamekasan', 'stadion': 'Ratu Pamelingan'}, {'nama': 'PSM', 'kota': 'Makassar', 'stadion': 'Andi Mattalatta'}, {'nama': 'Borneo FC', 'kota': 'Samarinda', 'stadion': 'Segiri'}, {'nama': 'Tira Persikabo', 'kota': 'Bogor', 'stadion': 'Pakansari'}, {'nama': 'Barito Putera', 'kota': 'Banjarmasin', 'stadion': 'Demang Lehman'}]"
+        if func == "maskapai":
+            return "[{'nama': 'Garuda Indonesia', 'kode': 'GA', 'didirikan': 1949}, {'nama': 'Lion Air', 'kode': 'JT', 'didirikan': 1999}, {'nama': 'Batik Air', 'kode': 'ID', 'didirikan': 2013}, {'nama': 'Sriwijaya Air', 'kode': 'SJ', 'didirikan': 2003}, {'nama': 'Super Air Jet', 'kode': 'SJ', 'didirikan': 2021}, {'nama': 'Citilink', 'kode': 'QG', 'didirikan': 2001}, {'nama': 'Nam Air', 'kode': 'IN', 'didirikan': 2013}, {'nama': 'Pelita Air', 'kode': 'IP', 'didirikan': 1963}, {'nama': 'TransNusa', 'kode': '8B', 'didirikan': 2005}, {'nama': 'Kalstar Aviation', 'kode': 'KS', 'didirikan': 1997}]"
+        if func == "ekspor":
+            return "[{'komoditas': 'CPO (Minyak Sawit)', 'nilai_miliar_usd': 18.6, 'pasar': 'India/China'}, {'komoditas': 'Batubara', 'nilai_miliar_usd': 32.7, 'pasar': 'China/India'}, {'komoditas': 'Nikel', 'nilai_miliar_usd': 4.3, 'pasar': 'China/Jepang'}, {'komoditas': 'Karet', 'nilai_miliar_usd': 4.0, 'pasar': 'China/Amerika'}, {'komoditas': 'Pupuk Urea', 'nilai_miliar_usd': 3.2, 'pasar': 'India/Bangladesh'}, {'komoditas': 'Timah', 'nilai_miliar_usd': 2.1, 'pasar': 'China/Eropa'}, {'komoditas': 'Kakao', 'nilai_miliar_usd': 1.2, 'pasar': 'Amerika/Eropa'}, {'komoditas': 'Kopi', 'nilai_miliar_usd': 1.0, 'pasar': 'Amerika/Eropa/Jepang'}, {'komoditas': 'Laut (Ikan)', 'nilai_miliar_usd': 5.6, 'pasar': 'Jepang/China/AS'}, {'komoditas': 'Kelapa', 'nilai_miliar_usd': 1.4, 'pasar': 'China/Philippines'}]"
+        if func == "flora":
+            return "[{'nama': 'Rafflesia Arnoldii', 'asal': 'Sumatera', 'kategori': 'Bunga terbesar'}, {'nama': 'Amorphophallus Titanum', 'asal': 'Sumatera', 'kategori': 'Bunga tertinggi'}, {'nama': 'Putri Malu', 'asal': 'Jawa', 'kategori': 'Tumbuhan sensitif'}, {'nama': 'Sengon', 'asal': 'Jawa', 'kategori': 'Pohon ekonomis'}, {'nama': 'Meranti', 'asal': 'Kalimantan', 'kategori': 'Kayu komersial'}, {'nama': 'Rotan', 'asal': 'Kalimantan', 'kategori': 'Tumbuhan serat'}, {'nama': 'Teh', 'asal': 'Jawa/Sumatera', 'kategori': 'Tanaman perkebunan'}, {'nama': 'Kopi', 'asal': 'Sumatera/Jawa', 'kategori': 'Tanaman perkebunan'}, {'nama': 'Cengkeh', 'asal': 'Maluku', 'kategori': 'Rempah'}, {'nama': 'Pala', 'asal': 'Maluku', 'kategori': 'Rempah'}, {'nama': 'Kemenyan', 'asal': 'Sumatera', 'kategori': 'Getah wangi'}, {'nama': 'Jati', 'asal': 'Jawa', 'kategori': 'Kayu berharga'}, {'nama': 'Bambu', 'asal': 'Seluruh Indonesia', 'kategori': 'Tumbuhan serbaguna'}, {'nama': 'Sagu', 'asal': 'Papua/Maluku', 'kategori': 'Sumber karbohidrat'}, {'nama': 'Durian', 'asal': 'Kalimantan/Sumatera', 'kategori': 'Buah eksotis'}]"
+        if func == "fauna":
+            return "[{'nama': 'Orangutan', 'asal': 'Kalimantan/Sumatera', 'status': 'Kritis'}, {'nama': 'Harimau Sumatera', 'asal': 'Sumatera', 'status': 'Kritis'}, {'nama': 'Badak Jawa', 'asal': 'Jawa', 'status': 'Kritis'}, {'nama': 'Komodo', 'asal': 'NTT', 'status': 'Rentan'}, {'nama': 'Anoa', 'asal': 'Sulawesi', 'status': 'Rentan'}, {'nama': 'Babirusa', 'asal': 'Sulawesi', 'status': 'Rentan'}, {'nama': 'Cendrawasih', 'asal': 'Papua', 'status': 'Am'}, {'nama': 'Jalak Bali', 'asal': 'Bali', 'status': 'Kritis'}, {'nama': 'Elang Jawa', 'asal': 'Jawa', 'status': 'Terancam'}, {'nama': 'Kuskus', 'asal': 'Papua', 'status': 'Am'}, {'nama': 'Tarsius', 'asal': 'Sulawesi', 'status': 'Am'}, {'nama': 'Bekantan', 'asal': 'Kalimantan', 'status': 'Rentan'}, {'nama': 'Pesut Mahakam', 'asal': 'Kalimantan', 'status': 'Kritis'}, {'nama': 'Penyu Hijau', 'asal': 'Jawa/Nusa Tenggara', 'status': 'Terancam'}, {'nama': 'Buaya Muara', 'asal': 'Kalimantan/Sumatera', 'status': 'Terancam'}]"
+        if func == "penemuan":
+            return "[{'nama': 'Kompas', 'penemu': 'Hadinoto', 'tahun': 'Abad ke-2'}, {'nama': 'Candi Borobudur', 'penemu': 'Dinasti Syailendra', 'tahun': '800 M'}, {'nama': 'Keris', 'penemu': 'Jawa Kuno', 'tahun': 'Abad ke-9'}, {'nama': 'Tari Kecak', 'penemu': 'I Wayan Limbak', 'tahun': 1930}, {'nama': 'Tari Saman', 'penemu': 'Syekh Saman', 'tahun': 'Abad ke-14'}, {'nama': 'Batik', 'penemu': 'Jawa', 'tahun': 'Abad ke-6'}, {'nama': 'Roket RI-X', 'penemu': 'LAPAN', 'tahun': 2007}, {'nama': 'Garuda Khatulistiwa', 'penemu': 'BPPT', 'tahun': 1996}]"
+        # === V8: Data Processing Functions ===
+        if func == "filter_data" and len(args) >= 3:
+            a = args[0]
+            k = args[1]
+            v = args[2]
+            return f"[x for x in {a} if x.get({k}) == {v}]"
+        if func == "sort_data" and len(args) >= 2:
+            return f"sorted({args[0]}, key=lambda x: x.get({args[1]}, ''))"
+        if func == "group_data" and len(args) >= 2:
+            a = args[0]
+            k = args[1]
+            return f"dict((g, [x for x in {a} if x.get({k}) == g]) for g in dict.fromkeys(x.get({k}) for x in {a}))"
+        if func == "statistik" and len(args) >= 1:
+            a = args[0]
+            return f"({{\"min\": min({a}), \"max\": max({a}), \"rata_rata\": sum({a}) / len({a}), \"jumlah\": sum({a}), \"banyak\": len({a})}} if {a} else {{}})"
+        if func == "format_tabel" and len(args) >= 1:
+            return f"chr(10).join([' | '.join(str(v) for v in d.values()) for d in {args[0]}])"
+        if func == "cari_data" and len(args) >= 2:
+            q = args[1]
+            return f"[x for x in {args[0]} if {q}.lower() in str(x).lower()]"
+        if func == "gabung_data" and len(args) >= 2:
+            return f"{args[0]} + {args[1]}"
         return f"{func}()"
 
     def _gen_math_v7(self, node: ASTNode) -> str:

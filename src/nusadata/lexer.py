@@ -249,6 +249,36 @@ class TokenType(Enum):
     COCOK_REGULER = auto()  # cocok_reguler — regex match
     CARI_REGULER = auto()   # cari_reguler — regex search
 
+    # === Keyword V8.0.0 — Data Geografi ===
+    GUNUNG = auto()          # gunung — mountains
+    SUNGAI = auto()          # sungai — rivers
+    DANAU = auto()           # danau — lakes
+    PANTAI = auto()          # pantai — beaches
+    TAMAN_NASIONAL = auto()  # taman_nasional — national parks
+
+    # === Keyword V8.0.0 — Data Sejarah ===
+    KERAJAAN = auto()        # kerajaan — historical kingdoms
+    PENEMUAN = auto()        # penemuan — inventions
+
+    # === Keyword V8.0.0 — Data Ekonomi ===
+    UNIVERSITAS = auto()     # universitas — universities
+    LIGA = auto()            # liga — football league
+    MASKAPAI = auto()        # maskapai — airlines
+    EKSPOR = auto()          # ekspor — exports
+
+    # === Keyword V8.0.0 — Data Alam ===
+    FLORA = auto()           # flora — endemic plants
+    FAUNA = auto()           # fauna — endemic animals
+
+    # === Keyword V8.0.0 — Data Processing ===
+    FILTER_DATA = auto()     # filter_data(data, key, value)
+    SORT_DATA = auto()       # sort_data(data, key)
+    GROUP_DATA = auto()      # group_data(data, key)
+    STATISTIK = auto()       # statistik(data)
+    FORMAT_TABEL = auto()    # format_tabel(data)
+    CARI_DATA = auto()       # cari_data(data, query)
+    GABUNG_DATA = auto()     # gabung_data(d1, d2)
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -536,6 +566,31 @@ _KEYWORDS: dict[str, TokenType] = {
     # === Keyword V7.0.0 — Regex ===
     "cocok_reguler": TokenType.COCOK_REGULER,
     "cari_reguler": TokenType.CARI_REGULER,
+    # === Keyword V8.0.0 — Data Geografi ===
+    "gunung": TokenType.GUNUNG,
+    "sungai": TokenType.SUNGAI,
+    "danau": TokenType.DANAU,
+    "pantai": TokenType.PANTAI,
+    "taman_nasional": TokenType.TAMAN_NASIONAL,
+    # === Keyword V8.0.0 — Data Sejarah ===
+    "kerajaan": TokenType.KERAJAAN,
+    "penemuan": TokenType.PENEMUAN,
+    # === Keyword V8.0.0 — Data Ekonomi ===
+    "universitas": TokenType.UNIVERSITAS,
+    "liga": TokenType.LIGA,
+    "maskapai": TokenType.MASKAPAI,
+    "ekspor": TokenType.EKSPOR,
+    # === Keyword V8.0.0 — Data Alam ===
+    "flora": TokenType.FLORA,
+    "fauna": TokenType.FAUNA,
+    # === Keyword V8.0.0 — Data Processing ===
+    "filter_data": TokenType.FILTER_DATA,
+    "sort_data": TokenType.SORT_DATA,
+    "group_data": TokenType.GROUP_DATA,
+    "statistik": TokenType.STATISTIK,
+    "format_tabel": TokenType.FORMAT_TABEL,
+    "cari_data": TokenType.CARI_DATA,
+    "gabung_data": TokenType.GABUNG_DATA,
 }
 
 
