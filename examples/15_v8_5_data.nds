@@ -1,0 +1,162 @@
+// ============================================
+// NUSADATA V8.5.0 — Mega Data Indonesia
+// 60+ kategori data + 22 data processing
+// ============================================
+
+tampilin("🇮🇩 NUSADATA V8.5.0 — Mega Data Indonesia!\n")
+
+// ============================================
+// DATA GEOGRAFI & BUDAYA
+// ============================================
+tampilin("=== KOTA & GEOGRAFI ===")
+punya kb = kota_besar
+tampilin("Kota terbesar:", kb[0]["nama"], "-", kb[0]["populasi"], "jiwa")
+
+// ============================================
+// DATA BUDAYA
+// ============================================
+tampilin("\n=== BUDAYA ===")
+punya am = alat_musik
+tampilin("Alat musik:", am[0]["nama"], "-", am[0]["asal"])
+
+punya kt = kain_tradisional
+tampilin("Kain tradisional:", kt[0]["nama"], "-", kt[0]["asal"])
+
+punya ua = upacara_adat
+tampilin("Upacara adat:", ua[0]["nama"], "-", ua[0]["asal"])
+
+punya tp = tokoh_pewayangan
+tampilin("Tokoh wayang:", tp[0]["nama"], "-", tp[0]["peran"])
+
+punya cn = candi
+tampilin("Candi:", cn[0]["nama"], "-", cn[0]["lokasi"])
+
+punya ar = arsitektur
+tampilin("Arsitektur:", ar[0]["nama"], "-", ar[0]["asal"])
+
+// ============================================
+// DATA ALAM
+// ============================================
+tampilin("\n=== ALAM ===")
+punya ob = tumbuhan_obat
+tampilin("Tumbuhan obat:", ob[0]["nama"], "-", ob[0]["khasiat"])
+
+punya bn = bunga
+tampilin("Bunga:", bn[0]["nama"], "-", bn[0]["simbol"])
+
+punya bf = buah
+tampilin("Buah lokal:", bf[0]["nama"], "-", bf[0]["asal"])
+
+punya sy = sayur
+tampilin("Sayur:", sy[0]["nama"], "-", sy[0]["cara_masak"])
+
+punya ik = ikan
+tampilin("Ikan:", ik[0]["nama"], "-", ik[0]["harga_kg"], "per kg")
+
+punya br = burung
+tampilin("Burung:", br[0]["nama"], "-", br[0]["status"])
+
+punya rp = reptil
+tampilin("Reptil:", rp[0]["nama"], "-", rp[0]["asal"])
+
+punya sr = serangga
+tampilin("Serangga:", sr[0]["nama"], "-", sr[0]["kategori"])
+
+// ============================================
+// DATA EKONOMI
+// ============================================
+tampilin("\n=== EKONOMI ===")
+punya st = startup
+tampilin("Startup:", st[0]["nama"], "-", st[0]["bidang"])
+
+punya bm = bumn
+tampilin("BUMN:", bm[0]["nama"], "-", bm[0]["sektor"])
+
+punya mr = merek
+tampilin("Merek:", mr[0]["nama"], "-", mr[0]["bidang"])
+
+// ============================================
+// DATA KEBUDAYAAN
+// ============================================
+tampilin("\n=== KEBUDAYAAN ===")
+punya fl = film
+tampilin("Film:", fl[0]["nama"], "-", fl[0]["sutradara"])
+
+punya lg = lagu_nasional
+tampilin("Lagu:", lg[0]["nama"], "-", lg[0]["pencipta"])
+
+punya puis = puisi
+tampilin("Puisi:", puis[0]["judul"], "-", puis[0]["pengarang"])
+
+punya sa = sastra
+tampilin("Sastra:", sa[0]["judul"], "-", sa[0]["pengarang"])
+
+punya sn = seni_rupa
+tampilin("Seniman:", sn[0]["nama"], "-", sn[0]["bidang"])
+
+punya mm = musik_indo
+tampilin("Musisi:", mm[0]["nama"], "-", mm[0]["genre"])
+
+// ============================================
+// DATA OLAHRAGA
+// ============================================
+tampilin("\n=== OLAHRAGA ===")
+punya at = atlet
+tampilin("Atlet:", at[0]["nama"], "-", at[0]["olahraga"])
+
+punya md = medali
+tampilin("Medali Emas:", md[0]["peraih"], "-", md[0]["tahun"])
+
+// ============================================
+// DATA KULINER
+// ============================================
+tampilin("\n=== KULINER ===")
+punya rs = resep
+tampilin("Resep:", rs[0]["nama"], "-", rs[0]["daerah"])
+
+punya bb = bumbu
+tampilin("Bumbu:", bb[0]["nama"], "-", bb[0]["rasa"])
+
+punya mn = minuman
+tampilin("Minuman:", mn[0]["nama"], "-", mn[0]["asal"])
+
+punya jj = jajanan
+tampilin("Jajanan:", jj[0]["nama"], "-", jj[0]["harga"])
+
+// ============================================
+// DATA PROCESSING
+// ============================================
+tampilin("\n=== DATA PROCESSING ===")
+
+// Head & Tail
+punya head_5 = head_data(kb, 5)
+tampilin("5 Kota terbesar:", head_5)
+
+punya tail_3 = tail_data(kb, 3)
+tampilin("3 Kota terakhir:", tail_3)
+
+// Unique & Count
+punya unik_status = unique_data(br, "status")
+tampilin("Status burung unik:", unik_status)
+
+// Sum & Avg
+punya harga_list = []
+untuk i dari 0 sampai panjang(ik):
+    harga_list.append(ik[i]["harga_kg"])
+punya stats = statistik(harga_list)
+tampilin("Harga ikan - Min:", stats["min"], "Max:", stats["max"])
+
+// Flatten
+punya nested = [[1, 2], [3, 4], [5]]
+punya flat = flatten_data(nested)
+tampilin("Flattened:", flat)
+
+// Chunk
+punya chunked = chunk_data([1, 2, 3, 4, 5, 6, 7], 3)
+tampilin("Chunked:", chunked)
+
+// Search
+punya hasil_search = search_data(rs, "Padang")
+tampilin("Resep Padang:", hasil_search)
+
+tampilin("\n🇮🇩 NUSADATA V8.5.0 — 60+ kategori data Indonesia!")

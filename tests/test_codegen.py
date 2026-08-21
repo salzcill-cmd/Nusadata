@@ -268,9 +268,9 @@ class TestForeachLoop:
     """Test transpilasi foreach loop."""
 
     def test_simple_foreach(self):
-        code = 'setiap b dalam buah:\n    tampilin b'
+        code = 'punya daftar_buah = ["apel", "mangga"]\nsetiap b dalam daftar_buah:\n    tampilin b'
         result = transpile(code)
-        assert "for b in buah:" in result
+        assert "for b in daftar_buah:" in result
 
 
 class TestBreakContinue:

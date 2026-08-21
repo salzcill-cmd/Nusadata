@@ -279,6 +279,65 @@ class TokenType(Enum):
     CARI_DATA = auto()       # cari_data(data, query)
     GABUNG_DATA = auto()     # gabung_data(d1, d2)
 
+    # === Keyword V8.5.0 — Data Tambahan Geografi & Budaya ===
+    KOTA_BESAR = auto()       # kota_besar — major cities
+    ALAT_MUSIK = auto()       # alat_musik — traditional instruments
+    KAIN_TRADISIONAL = auto() # kain_tradisional — traditional fabrics
+    UPACARA_ADAT = auto()     # upacara_adat — traditional ceremonies
+    TOKOH_PEWAYANGAN = auto() # tokoh_pewayangan — wayang characters
+    CANDI = auto()            # candi — famous temples
+    ARSITEKTUR = auto()       # arsitektur — traditional architecture
+
+    # === Keyword V8.5.0 — Data Alam ===
+    TUMBUHAN_OBAT = auto()    # tumbuhan_obat — medicinal plants
+    BUNGA = auto()            # bunga — flowers
+    BUAH = auto()             # buah — fruits
+    SAYUR = auto()            # sayur — vegetables
+    IKAN = auto()             # ikan — fish
+    BURUNG = auto()           # burung — birds
+    REPTIL = auto()           # reptil — reptiles
+    SERANGGA = auto()         # serangga — insects
+
+    # === Keyword V8.5.0 — Data Ekonomi & Bisnis ===
+    STARTUP = auto()          # startup — Indonesian startups
+    BUMN = auto()             # bumn — state-owned enterprises
+    MEREK = auto()            # merek — Indonesian brands
+
+    # === Keyword V8.5.0 — Data Kebudayaan ===
+    FILM = auto()             # film — Indonesian films
+    LAGU_NASIONAL = auto()    # lagu_nasional — national songs
+    PUISI = auto()            # puisi — poems
+    SASTRA = auto()           # sastra — literature
+    SENI_RUPA = auto()        # seni_rupa — visual arts
+    MUSIK_INDO = auto()       # musik_indo — Indonesian music
+
+    # === Keyword V8.5.0 — Data Olahraga ===
+    ATLET = auto()            # atlet — athletes
+    MEDALI = auto()           # medali — Olympic medals
+
+    # === Keyword V8.5.0 — Data Kuliner ===
+    RESEP = auto()            # resep — recipes
+    BUMBU = auto()            # bumbu — spices
+    MINUMAN = auto()          # minuman — traditional drinks
+    JAJANAN = auto()          # jajanan — street food
+
+    # === Keyword V8.5.0 — Data Processing Lanjutan ===
+    PIVOT_DATA = auto()       # pivot_data(data, key, value)
+    AGGREGATE_DATA = auto()   # aggregate_data(data, key, func)
+    UNIQUE_DATA = auto()      # unique_data(data, key)
+    SAMPLE_DATA = auto()      # sample_data(data, n)
+    HEAD_DATA = auto()        # head_data(data, n)
+    TAIL_DATA = auto()        # tail_data(data, n)
+    COUNT_DATA = auto()       # count_data(data, key)
+    SUM_DATA = auto()         # sum_data(data, key)
+    AVG_DATA = auto()         # avg_data(data, key)
+    DISTINCT_DATA = auto()    # distinct_data(data, key)
+    FLATTEN_DATA = auto()     # flatten_data(data)
+    ZIP_DATA = auto()         # zip_data(d1, d2)
+    ENUMERATE_DATA = auto()   # enumerate_data(data)
+    CHUNK_DATA = auto()       # chunk_data(data, size)
+    SEARCH_DATA = auto()      # search_data(data, query)
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -591,6 +650,52 @@ _KEYWORDS: dict[str, TokenType] = {
     "format_tabel": TokenType.FORMAT_TABEL,
     "cari_data": TokenType.CARI_DATA,
     "gabung_data": TokenType.GABUNG_DATA,
+    # === Keyword V8.5.0 — Data Tambahan ===
+    "kota_besar": TokenType.KOTA_BESAR,
+    "alat_musik": TokenType.ALAT_MUSIK,
+    "kain_tradisional": TokenType.KAIN_TRADISIONAL,
+    "upacara_adat": TokenType.UPACARA_ADAT,
+    "tokoh_pewayangan": TokenType.TOKOH_PEWAYANGAN,
+    "candi": TokenType.CANDI,
+    "arsitektur": TokenType.ARSITEKTUR,
+    "tumbuhan_obat": TokenType.TUMBUHAN_OBAT,
+    "bunga": TokenType.BUNGA,
+    "buah": TokenType.BUAH,
+    "sayur": TokenType.SAYUR,
+    "ikan": TokenType.IKAN,
+    "burung": TokenType.BURUNG,
+    "reptil": TokenType.REPTIL,
+    "serangga": TokenType.SERANGGA,
+    "startup": TokenType.STARTUP,
+    "bumn": TokenType.BUMN,
+    "merek": TokenType.MEREK,
+    "film": TokenType.FILM,
+    "lagu_nasional": TokenType.LAGU_NASIONAL,
+    "puisi": TokenType.PUISI,
+    "sastra": TokenType.SASTRA,
+    "seni_rupa": TokenType.SENI_RUPA,
+    "musik_indo": TokenType.MUSIK_INDO,
+    "atlet": TokenType.ATLET,
+    "medali": TokenType.MEDALI,
+    "resep": TokenType.RESEP,
+    "bumbu": TokenType.BUMBU,
+    "minuman": TokenType.MINUMAN,
+    "jajanan": TokenType.JAJANAN,
+    "pivot_data": TokenType.PIVOT_DATA,
+    "aggregate_data": TokenType.AGGREGATE_DATA,
+    "unique_data": TokenType.UNIQUE_DATA,
+    "sample_data": TokenType.SAMPLE_DATA,
+    "head_data": TokenType.HEAD_DATA,
+    "tail_data": TokenType.TAIL_DATA,
+    "count_data": TokenType.COUNT_DATA,
+    "sum_data": TokenType.SUM_DATA,
+    "avg_data": TokenType.AVG_DATA,
+    "distinct_data": TokenType.DISTINCT_DATA,
+    "flatten_data": TokenType.FLATTEN_DATA,
+    "zip_data": TokenType.ZIP_DATA,
+    "enumerate_data": TokenType.ENUMERATE_DATA,
+    "chunk_data": TokenType.CHUNK_DATA,
+    "search_data": TokenType.SEARCH_DATA,
 }
 
 
