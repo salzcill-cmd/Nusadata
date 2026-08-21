@@ -6,7 +6,7 @@ NUSADATA adalah bahasa pemrograman data berbasis Python yang ditulis
 sepenuhnya dalam Bahasa Indonesia dengan gaya komunikasi Generasi Z.
 """
 
-__version__ = "6.0.0"
+__version__ = "7.0.0"
 __author__ = "NUSADATA Team"
 __license__ = "MIT"
 __url__ = "https://nusadata.dev"

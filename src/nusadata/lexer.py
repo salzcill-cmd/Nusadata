@@ -218,6 +218,37 @@ class TokenType(Enum):
     MULAI_DENGAN = auto()  # mulai_dengan — starts with
     AKHIRI_DENGAN = auto() # akhiri_dengan — ends with
 
+    # === Keyword V7.0.0 — Ekspresif ===
+    PIPE = auto()           # |> — pipe operator
+    DARI_RANGE = auto()     # untuk i dari 1 sampai 10: — for range
+    LAINNYA = auto()        # lainnya — else/alternative
+
+    # === Keyword V7.0.0 — Lebih Nusantara ===
+    MATA_UANG = auto()      # mata_uang — world currencies
+    PAHLAWAN = auto()       # pahlawan — national heroes
+    TOKOH_BANGSA = auto()   # tokoh_bangsa — important figures
+    BAHASA_PEMROGRAMAN = auto()  # bahasa_pemrograman — programming languages
+    PULAU_NUSANTARA = auto() # pulau_nusantara — islands with details
+    PROVINSI_LENGKAP = auto() # provinsi_lengkap — provinces with details
+    SUKU_BANGSA = auto()   # suku_bangsa — ethnic groups
+    TARIAN_TRADISIONAL = auto() # tarian_tradisional — traditional dances
+    MAKANAN_NUSANTARA = auto()  # makanan_nusantara — traditional foods
+
+    # === Keyword V7.0.0 — Math Lanjutan ===
+    LOGARITMA = auto()      # logaritma — log
+    SIN = auto()            # sin
+    COS = auto()            # cos
+    TAN = auto()            # tan
+    TAKHINGGA = auto()      # tak_hingga — infinity
+
+    # === Keyword V7.0.0 — File I/O ===
+    BACA_FILE = auto()      # baca_file — read file
+    TULIS_FILE = auto()     # tulis_file — write file
+
+    # === Keyword V7.0.0 — Regex ===
+    COCOK_REGULER = auto()  # cocok_reguler — regex match
+    CARI_REGULER = auto()   # cari_reguler — regex search
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -482,6 +513,29 @@ _KEYWORDS: dict[str, TokenType] = {
     "ganti_semua": TokenType.GANTI_SEMUA,
     "mulai_dengan": TokenType.MULAI_DENGAN,
     "akhiri_dengan": TokenType.AKHIRI_DENGAN,
+    # === Keyword V7.0.0 — Ekspresif ===
+    "lainnya": TokenType.LAINNYA,
+    # === Keyword V7.0.0 — Lebih Nusantara ===
+    "mata_uang": TokenType.MATA_UANG,
+    "pahlawan": TokenType.PAHLAWAN,
+    "tokoh_bangsa": TokenType.TOKOH_BANGSA,
+    "bahasa_pemrograman": TokenType.BAHASA_PEMROGRAMAN,
+    "pulau_nusantara": TokenType.PULAU_NUSANTARA,
+    "provinsi_lengkap": TokenType.PROVINSI_LENGKAP,
+    "suku_bangsa": TokenType.SUKU_BANGSA,
+    "tarian_tradisional": TokenType.TARIAN_TRADISIONAL,
+    "makanan_nusantara": TokenType.MAKANAN_NUSANTARA,
+    # === Keyword V7.0.0 — Math Lanjutan ===
+    "logaritma": TokenType.LOGARITMA,
+    "sin": TokenType.SIN,
+    "cos": TokenType.COS,
+    "tak_hingga": TokenType.TAKHINGGA,
+    # === Keyword V7.0.0 — File I/O ===
+    "baca_file": TokenType.BACA_FILE,
+    "tulis_file": TokenType.TULIS_FILE,
+    # === Keyword V7.0.0 — Regex ===
+    "cocok_reguler": TokenType.COCOK_REGULER,
+    "cari_reguler": TokenType.CARI_REGULER,
 }
 
 
@@ -851,6 +905,7 @@ class NusaLexer:
             "<=": TokenType.LTE,
             "->": TokenType.ARROW,
             ":=": TokenType.COLON_EQ,
+            "|>": TokenType.PIPE,
         }
 
         if two_char in op_map:

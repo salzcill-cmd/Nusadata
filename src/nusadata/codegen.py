@@ -125,6 +125,14 @@ class CodeGenerator:
         if self._needs_matplotlib:
             self._imports.append("import matplotlib.pyplot as plt")
 
+        # Add math import if needed
+        if any("math." in line for line in self._generated_code):
+            self._imports.append("import math")
+
+        # Add re import if needed
+        if any("re.search" in line or "re.findall" in line for line in self._generated_code):
+            self._imports.append("import re")
+
         # Add helper for format_rupiah if used
         if any("format_rupiah" in line for line in self._generated_code):
             all_code.append(
@@ -294,6 +302,14 @@ class CodeGenerator:
             NodeType.NUKE_MATH: self._gen_nusantara_math,
             NodeType.NUKE_LIST_OP: self._gen_nusantara_list_op,
             NodeType.NUKE_STR_OP2: self._gen_nusantara_str_op2,
+            # V7.0.0
+            NodeType.PIPE_EXPR: self._gen_pipe_expr,
+            NodeType.FOR_RANGE: self._gen_for_range,
+            NodeType.GUARD_STMT: self._gen_guard,
+            NodeType.NUKE_DATA_V7: self._gen_nusantara_v7,
+            NodeType.NUKE_MATH_V7: self._gen_math_v7,
+            NodeType.FILE_OP: self._gen_file_op,
+            NodeType.REGEX_OP: self._gen_regex_op,
         }
 
         generator = generators.get(node.type)
@@ -1675,6 +1691,132 @@ class CodeGenerator:
             return f"{args[0]}.startswith({args[1]})"
         if func == "akhiri_dengan" and len(args) == 2:
             return f"{args[0]}.endswith({args[1]})"
+        return f"{func}({', '.join(args)})"
+
+    # =========================================================================
+    # V7.0.0 Generators
+    # =========================================================================
+
+    def _gen_pipe_expr(self, node: ASTNode) -> str:
+        """Pipe operator: expr |> func(args) → func(expr, args)"""
+        left = self._generate_node(node.children[0])
+        right = node.children[1]
+        if right.type == NodeType.FUNCTION_CALL:
+            # Insert left as first argument
+            func_name = right.data["name"]
+            args = [self._generate_node(c) for c in right.children]
+            all_args = [left] + args
+            return f"{func_name}({', '.join(all_args)})"
+        elif right.type == NodeType.NUKE_LIST_OP:
+            # List op like urutkan(), acak_acakan() — insert left as first arg
+            func = right.data["func"]
+            func_map = {"urutkan": "sorted", "acak_acakan": "__acak_acakan",
+                        "hapus_duplikat": "list", "hitung_elemen": "len"}
+            py_func = func_map.get(func, func)
+            if func == "hapus_duplikat":
+                return f"list(dict.fromkeys({left}))"
+            if func == "hitung_elemen":
+                return f"len({left})"
+            return f"{py_func}({left})"
+        elif right.type == NodeType.METHOD_CALL:
+            # left |> obj.method(args) → obj.method(left, args)
+            obj = self._generate_node(right.children[0]) if right.children else right.data.get("obj", "")
+            method = right.data["method"]
+            args = [self._generate_node(c) for c in right.children[1:]] if len(right.children) > 1 else []
+            all_args = [left] + args
+            return f"{obj}.{method}({', '.join(all_args)})"
+        else:
+            # Simple pipe: left |> right → right(left)
+            right_code = self._generate_node(right)
+            return f"{right_code}({left})"
+
+    def _gen_for_range(self, node: ASTNode) -> str:
+        """untuk i dari start sampai end [step s]: body → for i in range(start, end[, s]): body"""
+        var_name = node.data["var_name"]
+        has_step = node.data.get("has_step", False)
+        start = self._generate_node(node.children[0])
+        end = self._generate_node(node.children[1])
+        body_start = 3 if has_step else 2
+        step = self._generate_node(node.children[2]) if has_step else None
+        body = node.children[body_start:] if body_start < len(node.children) else []
+
+        if step:
+            range_str = f"range({start}, {end}, {step})"
+        else:
+            range_str = f"range({start}, {end})"
+
+        self._indent_level += 1
+        body_lines = []
+        for child in body:
+            code = self._generate_node(child)
+            if code:
+                body_lines.append(code)
+        self._indent_level -= 1
+
+        indent = self._indent()
+        body_code = chr(10).join(body_lines) if body_lines else f"{indent}    pass"
+        return f"{indent}for {var_name} in {range_str}:{chr(10)}{body_code}"
+
+    def _gen_guard(self, node: ASTNode) -> str:
+        """kalau tidak kondisi lanjutkan → if not cond: continue"""
+        cond = self._generate_node(node.children[0])
+        return f"{self._indent()}if not ({cond}): continue"
+
+    def _gen_nusantara_v7(self, node: ASTNode) -> str:
+        """Nusantara V7 data: mata_uang/pahlawan/tokoh_bangsa/etc"""
+        func = node.data["func"]
+        if func == "mata_uang":
+            return "{'IDR': 'Rupiah', 'USD': 'Dollar', 'EUR': 'Euro', 'GBP': 'Pound Sterling', 'JPY': 'Yen', 'SGD': 'Dollar Singapura', 'MYR': 'Ringgit Malaysia', 'AUD': 'Dollar Australia', 'CNY': 'Yuan', 'KRW': 'Won', 'SAR': 'Riyal Saudi', 'AED': 'Dirham Uni Emirat'}"
+        if func == "pahlawan":
+            return "['Soekarno', 'Mohammad Hatta', 'Diponegoro', 'Tuanku Imam Bonjol', 'Frans Kaisiepo', 'R.A. Kartini', 'Bung Tomo', 'Cut Nyak Dien', 'Sisingamangaraja XII', 'Martha Christina Tiahahu', 'Imam Bonjol', 'Pattimura', 'Sultan Ageng Tirtayasa', 'Ki Hajar Dewantara', 'Jenderal Soedirman']"
+        if func == "tokoh_bangsa":
+            return "{'Penemu': 'Ki Hajar Dewantara', 'Pendidikan': 'R.A. Kartini', 'Kepahlawanan': 'Jenderal Soedirman', 'Sastrawan': 'Pramoedya Ananta Toer', 'Musik': 'Ismail Marzuki', 'Sains': 'BJ Habibie', 'Olahraga': 'Toni Kroos', 'Film': 'Garin Nugroho', 'Teknologi': 'Onno W. Purbo'}"
+        if func == "bahasa_pemrograman":
+            return "{'NUSADATA': 'Bahasa Data Nusantara', 'Python': 'Diciptakan oleh Guido van Rossum', 'JavaScript': 'Diciptakan oleh Brendan Eich', 'Java': 'Diciptakan oleh James Gosling', 'C': 'Diciptakan oleh Dennis Ritchie', 'Go': 'Diciptakan oleh Google', 'Rust': 'Diciptakan oleh Mozilla', 'Swift': 'Diciptakan oleh Apple', 'Kotlin': 'Diciptakan oleh JetBrains', 'TypeScript': 'Diciptakan oleh Microsoft'}"
+        if func == "pulau_nusantara":
+            return "{'Sumatera': 580000, 'Jawa': 128000, 'Kalimantan': 743000, 'Sulawesi': 189000, 'Papua': 420000, 'Bali': 5600, 'Nusa Tenggara': 48000, 'Maluku': 74000}"
+        if func == "provinsi_lengkap":
+            return "{'Aceh': {'ibu_kota': 'Banda Aceh', 'pulau': 'Sumatera'}, 'Sumatera Utara': {'ibu_kota': 'Medan', 'pulau': 'Sumatera'}, 'Sumatera Barat': {'ibu_kota': 'Padang', 'pulau': 'Sumatera'}, 'Riau': {'ibu_kota': 'Pekanbaru', 'pulau': 'Sumatera'}, 'Jambi': {'ibu_kota': 'Jambi', 'pulau': 'Sumatera'}, 'Sumatera Selatan': {'ibu_kota': 'Palembang', 'pulau': 'Sumatera'}, 'Bengkulu': {'ibu_kota': 'Bengkulu', 'pulau': 'Sumatera'}, 'Lampung': {'ibu_kota': 'Bandar Lampung', 'pulau': 'Sumatera'}, 'DKI Jakarta': {'ibu_kota': 'Jakarta', 'pulau': 'Jawa'}, 'Jawa Barat': {'ibu_kota': 'Bandung', 'pulau': 'Jawa'}, 'Jawa Tengah': {'ibu_kota': 'Semarang', 'pulau': 'Jawa'}, 'DI Yogyakarta': {'ibu_kota': 'Yogyakarta', 'pulau': 'Jawa'}, 'Jawa Timur': {'ibu_kota': 'Surabaya', 'pulau': 'Jawa'}, 'Banten': {'ibu_kota': 'Serang', 'pulau': 'Jawa'}, 'Bali': {'ibu_kota': 'Denpasar', 'pulau': 'Bali'}, 'NTB': {'ibu_kota': 'Mataram', 'pulau': 'Nusa Tenggara'}, 'NTT': {'ibu_kota': 'Kupang', 'pulau': 'Nusa Tenggara'}, 'Papua Barat': {'ibu_kota': 'Manokwari', 'pulau': 'Papua'}, 'Papua': {'ibu_kota': 'Jayapura', 'pulau': 'Papua'}}"
+        if func == "suku_bangsa":
+            return "{'Jawa': 40, 'Sunda': 15, 'Madura': 7, 'Minangkabau': 4, 'Batak': 4, 'Bugis': 3, 'Aceh': 3, 'Balinese': 3, 'Papuan': 3, 'Dayak': 3, 'Banjar': 2, 'Sasak': 2, 'Makassar': 2, 'Cirebon': 1, 'Betawi': 1}"
+        if func == "tarian_tradisional":
+            return "{'Tari Kecak': 'Bali', 'Tari Saman': 'Aceh', 'Tari Tor-Tor': 'Batak', 'Tari Piring': 'Minang', 'Tari Jaipong': 'Sunda', 'Tari Gambyong': 'Jawa', 'Tari Legong': 'Bali', 'Tari Ratoh Jaroe': 'Aceh', 'Tari Kolintang': 'Manado', 'Tari Merak': 'Sunda', 'Tari Gending Sriwijaya': 'Palembang'}"
+        if func == "makanan_nusantara":
+            return "{'Rendang': 'Padang', 'Nasi Goreng': 'Jawa', 'Sate': 'Jawa', 'Gudeg': 'Yogyakarta', 'Pempek': 'Palembang', 'Coto Makassar': 'Makassar', 'Tinutuan': 'Manado', 'Babi Guling': 'Bali', 'Ayam Betutu': 'Bali', 'Kerak Telor': 'Jakarta', 'Bika Ambon': 'Medan', 'Papeda': 'Papua/Maluku', 'Lontong Balap': 'Surabaya', 'Rawon': 'Surabaya', 'Martabak': 'Betawi'}"
+        return f"{func}()"
+
+    def _gen_math_v7(self, node: ASTNode) -> str:
+        """Math V7: logaritma/sin/cos/tan/tak_hingga"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "tak_hingga":
+            return "float('inf')"
+        if func == "logaritma":
+            if len(args) == 1:
+                return f"math.log({args[0]})"
+            return f"math.log({args[0]}, {args[1]})"
+        if func in ("sin", "cos", "tan"):
+            return f"math.{func}({', '.join(args)})"
+        return f"{func}({', '.join(args)})"
+
+    def _gen_file_op(self, node: ASTNode) -> str:
+        """File operations: baca_file/tulis_file"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "baca_file" and len(args) == 1:
+            return f"open({args[0]}).read()"
+        if func == "tulis_file" and len(args) == 2:
+            return f"open({args[0]}, 'w').write({args[1]})"
+        return f"{func}({', '.join(args)})"
+
+    def _gen_regex_op(self, node: ASTNode) -> str:
+        """Regex operations: cocok_reguler/cari_reguler"""
+        func = node.data["func"]
+        args = [self._generate_node(c) for c in node.children]
+        if func == "cocok_reguler" and len(args) == 2:
+            return f"bool(re.search({args[1]}, {args[0]}))"
+        if func == "cari_reguler" and len(args) == 2:
+            return f"re.findall({args[1]}, {args[0]})"
         return f"{func}({', '.join(args)})"
 
     # =========================================================================

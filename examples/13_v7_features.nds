@@ -1,0 +1,135 @@
+// NUSADATA V7.0.0 — Lebih Ekspresif & Nusantara
+// Demo program untuk semua fitur baru V7
+
+// ============================================
+// 1. FOR-RANGE LOOP (untuk i dari start sampai end)
+// ============================================
+tampilin("=== FOR-RANGE LOOP ===")
+
+punya jumlah = 0
+untuk i dari 1 sampai 11:
+    jumlah = jumlah + i
+tampilin("Jumlah 1-10:", jumlah)
+
+punya genap = []
+untuk i dari 0 sampai 20 step 2:
+    genap.append(i)
+tampilin("Bilangan genap:", genap)
+
+// ============================================
+// 2. GUARD CLAUSE (kalau tidak kondisi lanjutkan)
+// ============================================
+tampilin("\n=== GUARD CLAUSE ===")
+
+punya positif = []
+untuk i dari -5 sampai 6:
+    kalau tidak i > 0:
+        lanjut
+    positif.append(i)
+tampilin("Positif saja:", positif)
+
+punya kelipatan3 = []
+untuk i dari 1 sampai 20:
+    kalau tidak i % 3 == 0:
+        lanjut
+    kelipatan3.append(i)
+tampilin("Kelipatan 3:", kelipatan3)
+
+// ============================================
+// 3. PIPE OPERATOR (|>)
+// ============================================
+tampilin("\n=== PIPE OPERATOR ===")
+
+punya data = [5, 3, 8, 1, 9, 2, 7, 4, 6]
+punya terurut = data |> urutkan()
+tampilin("Terurut:", terurut)
+
+// ============================================
+// 4. DATA NUSANTARA V7
+// ============================================
+tampilin("\n=== DATA NUSANTARA V7 ===")
+
+punya mu = mata_uang
+tampilin("Mata uang Indonesia:", mu["IDR"])
+tampilin("Mata uang Jepang:", mu["JPY"])
+
+punya p = pahlawan
+tampilin("Jumlah pahlawan nasional:", panjang(p))
+tampilin("Pahlawan pertama:", p[0])
+
+punya tb = tokoh_bangsa
+tampilin("Penemu pendidikan:", tb["Penemu"])
+
+punya bp = bahasa_pemrograman
+tampilin("Bahasa pemrograman Nusantara:", bp["NUSADATA"])
+
+punya pn = pulau_nusantara
+tampilin("Pulau terbesar Kalimantan:", pn["Kalimantan"], "km2")
+
+punya pl = provinsi_lengkap
+tampilin("Ibu kota Aceh:", pl["Aceh"]["ibu_kota"])
+
+punya tt = tarian_tradisional
+tampilin("Tari terkenal dari Aceh:", tt["Tari Saman"])
+
+punya mn = makanan_nusantara
+tampilin("Makanan terkenal Padang:", mn["Rendang"])
+
+// ============================================
+// 5. MATH LANJUTAN
+// ============================================
+tampilin("\n=== MATH LANJUTAN ===")
+
+punya x = logaritma(1000, 10)
+tampilin("log10(1000):", x)
+
+punya s = sin(3.14159265 / 2)
+tampilin("sin(pi/2):", s)
+
+punya c = cos(0)
+tampilin("cos(0):", c)
+
+punya inf = tak_hingga
+tampilin("Tak hingga:", inf)
+
+// ============================================
+// 6. FILE I/O
+// ============================================
+tampilin("\n=== FILE I/O ===")
+
+tulis_file("/tmp/nusadata_test.txt", "Halo dari NUSADATA V7!")
+punya isi = baca_file("/tmp/nusadata_test.txt")
+tampilin("Isi file:", isi)
+
+// ============================================
+// 7. REGEX
+// ============================================
+tampilin("\n=== REGEX ===")
+
+punya ada_email = cocok_reguler("hubungi admin@nusadata.dev ya", "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}")
+tampilin("Ada email?:", ada_email)
+
+punya semua_angka = cari_reguler("Ada 123 angka 456 dan 789", "[0-9]+")
+tampilin("Semua angka:", semua_angka)
+
+// ============================================
+// 8. KOMBINASI SEMUA FITUR
+// ============================================
+tampilin("\n=== KOMBINASI ===")
+
+punya matriks = []
+untuk i dari 0 sampai 3:
+    punya baris = []
+    untuk j dari 0 sampai 3:
+        baris.append(i * 3 + j)
+    matriks.append(baris)
+tampilin("Matriks 3x3:", matriks)
+
+punya jumlah_genap = 0
+untuk i dari 0 sampai 20:
+    kalau tidak i % 2 == 0:
+        lanjut
+    jumlah_genap = jumlah_genap + i
+tampilin("Jumlah genap 0-20:", jumlah_genap)
+
+tampilin("\n=== SELESAI! NUSADATA V7.0.0 Berjalan! ===")

@@ -116,6 +116,16 @@ class NodeType(Enum):
     NUKE_MATH = auto()        # pangkat/akar/modulo/etc
     NUKE_LIST_OP = auto()     # urutkan/acak_acakan/hapus_duplikat/etc
     NUKE_STR_OP2 = auto()     # potongan/ganti_semua/mulai_dengan/akhiri_dengan
+    # V7.0.0
+    PIPE_EXPR = auto()        # expr |> func(args) — pipe operator
+    FOR_RANGE = auto()        # untuk i dari start sampai end: — for range
+    GUARD_STMT = auto()       # kalau tidak kondisi lanjutkan — guard clause
+    COMPACT_IF = auto()       # kalau x > 0: tampilin x — compact if
+    NUKE_DATA_V7 = auto()     # mata_uang/pahlawan/tokoh_bangsa/etc
+    NUKE_MATH_V7 = auto()     # logaritma/sin/cos/tan/tak_hingga
+    FILE_OP = auto()          # baca_file/tulis_file
+    REGEX_OP = auto()         # cocok_reguler/cari_reguler
+    TIDAK_KEYWORD = auto()    # tidak as keyword (not)
 
 
 @dataclass
@@ -384,7 +394,13 @@ class NusaParser:
             return self._match_statement()
 
         # If: kalo expr: body
+        # But first check for V7 guard: kalo tidak expr lanjutkan
         if tt == TokenType.KALO:
+            peek1 = self._peek()
+            if peek1 and peek1.type == TokenType.TIDAK:
+                peek2 = self._peek(2)
+                if peek2 and peek2.type == TokenType.LANJUT:
+                    return self._guard_statement()
             return self._if_statement()
 
         # Loop: ulang ... | setiap ...
@@ -554,6 +570,34 @@ class NusaParser:
         # Apa benar (assert/validate)
         if tt == TokenType.APA_BENAR:
             return self._assert_v6_statement()
+
+        # === V7.0.0 Features ===
+
+        # For-range loop: untuk i dari start sampai end [step s]:
+        if tt == TokenType.UNTUK:
+            peek1 = self._peek()
+            _all_usable = (TokenType.IDENTIFIER,) + tuple(self._USABLE_AS_IDENT) + tuple(self._KEYWORDS_AS_IDENT)
+            if peek1 and peek1.type in _all_usable:
+                peek2 = self._peek(2)
+                if peek2 and peek2.type == TokenType.DARI:
+                    return self._for_range_loop()
+
+        # Guard clause with jika: jika tidak kondisi lanjutkan
+        if tt == TokenType.JIKA:
+            peek1 = self._peek()
+            if peek1 and peek1.type == TokenType.TIDAK:
+                peek2 = self._peek(2)
+                if peek2 and peek2.type == TokenType.LANJUT:
+                    return self._guard_statement()
+
+        # File operations
+        if tt == TokenType.BACA_FILE:
+            return self._file_read_statement()
+        if tt == TokenType.TULIS_FILE:
+            return self._file_write_statement()
+
+        # Nusantara V7 data as assignments (punya x = mata_uang)
+        # These are handled in expression parser
 
         # Default: expression statement or assignment
         return self._expression_statement()
@@ -1697,6 +1741,83 @@ class NusaParser:
             node.add_child(msg)
         return node
 
+    # =========================================================================
+    # V7.0.0 Feature Parsers
+    # =========================================================================
+
+    def _guard_statement(self) -> ASTNode:
+        """kalau tidak kondisi lanjutkan → if not cond: continue"""
+        tok = self._advance()  # consume kalo/jika
+        self._advance()  # consume 'tidak'
+        cond = self._expression()
+        self._advance()  # consume 'lanjutkan'
+        return ASTNode(
+            type=NodeType.GUARD_STMT,
+            data={},
+            line=tok.line,
+            children=[cond],
+        )
+
+    def _file_read_statement(self) -> ASTNode:
+        """baca_file("path") or baca_file "path" → open(path).read()"""
+        tok = self._expect(TokenType.BACA_FILE)
+        # Handle parenthesized args: baca_file("path")
+        if self.current and self.current.type == TokenType.LPAREN:
+            self._advance()  # consume (
+            args = self._argument_list()
+            self._expect(TokenType.RPAREN)
+            node = ASTNode(type=NodeType.FILE_OP, data={"func": "baca_file"}, line=tok.line)
+            for a in args:
+                node.add_child(a)
+            return node
+        path = self._expression()
+        node = ASTNode(type=NodeType.FILE_OP, data={"func": "baca_file"}, line=tok.line)
+        node.add_child(path)
+        return node
+
+    def _file_write_statement(self) -> ASTNode:
+        """tulis_file("path", "isi") or tulis_file "path" isi → open(path, 'w').write(isi)"""
+        tok = self._expect(TokenType.TULIS_FILE)
+        # Handle parenthesized args: tulis_file("path", "isi")
+        if self.current and self.current.type == TokenType.LPAREN:
+            self._advance()  # consume (
+            args = self._argument_list()
+            self._expect(TokenType.RPAREN)
+            node = ASTNode(type=NodeType.FILE_OP, data={"func": "tulis_file"}, line=tok.line)
+            for a in args:
+                node.add_child(a)
+            return node
+        path = self._expression()
+        content = None
+        if self.current and self.current.type not in (TokenType.NEWLINE, TokenType.EOF, TokenType.DEDENT):
+            content = self._expression()
+        node = ASTNode(type=NodeType.FILE_OP, data={"func": "tulis_file"}, line=tok.line)
+        node.add_child(path)
+        if content:
+            node.add_child(content)
+        return node
+
+    def _for_range_loop(self) -> ASTNode:
+        """untuk i dari start sampai end [step s]: body
+        → for i in range(start, end): body
+        """
+        tok = self._expect(TokenType.UNTUK)
+        var_name = self._expect_name().value
+        self._expect(TokenType.DARI)
+        start = self._expression()
+        self._expect(TokenType.SAMPAI)
+        end = self._expression()
+        # Optional step: step expr
+        step = None
+        if self.current and self.current.type == TokenType.STEP:
+            self._advance()  # consume 'step'
+            step = self._expression()
+        self._expect(TokenType.COLON)
+        body = self._block()
+        data = {"var_name": var_name, "has_step": step is not None}
+        children = [start, end] + ([step] if step else []) + body
+        return ASTNode(type=NodeType.FOR_RANGE, data=data, line=tok.line, children=children)
+
     def _expression_statement(self) -> ASTNode:
         """Expression or assignment."""
         expr = self._postfix()
@@ -1743,7 +1864,38 @@ class NusaParser:
     # =========================================================================
 
     def _expression(self) -> ASTNode:
-        return self._walrus_expr()
+        """Expression with pipe operator support (lowest precedence)."""
+        left = self._walrus_expr()
+        # Pipe operator: expr |> func(args)
+        if self.current and self.current.type == TokenType.PIPE:
+            self._advance()  # consume '|>'
+            right = self._walrus_expr()
+            # right should be a function call
+            if right.type == NodeType.FUNCTION_CALL:
+                # Insert left as first argument: func(left, args...)
+                return ASTNode(
+                    type=NodeType.PIPE_EXPR,
+                    data={},
+                    line=left.line,
+                    children=[left, right],
+                )
+            elif right.type == NodeType.METHOD_CALL:
+                # method call on piped value: expr |> obj.method()
+                return ASTNode(
+                    type=NodeType.PIPE_EXPR,
+                    data={},
+                    line=left.line,
+                    children=[left, right],
+                )
+            else:
+                # Wrap as a simple pipe: left |> right
+                return ASTNode(
+                    type=NodeType.PIPE_EXPR,
+                    data={},
+                    line=left.line,
+                    children=[left, right],
+                )
+        return left
 
     def _walrus_expr(self) -> ASTNode:
         """Parse walrus operator: name := expr"""
@@ -2240,6 +2392,75 @@ class NusaParser:
                 self._advance()
                 self._match(TokenType.RPAREN)
             return ASTNode(type=NodeType.NUKE_DATA, data={"func": func}, line=tok.line)
+
+        # V7: Nusantara culture data (expanded)
+        nusantara_v7 = {
+            TokenType.MATA_UANG: "mata_uang",
+            TokenType.PAHLAWAN: "pahlawan",
+            TokenType.TOKOH_BANGSA: "tokoh_bangsa",
+            TokenType.BAHASA_PEMROGRAMAN: "bahasa_pemrograman",
+            TokenType.PULAU_NUSANTARA: "pulau_nusantara",
+            TokenType.PROVINSI_LENGKAP: "provinsi_lengkap",
+            TokenType.SUKU_BANGSA: "suku_bangsa",
+            TokenType.TARIAN_TRADISIONAL: "tarian_tradisional",
+            TokenType.MAKANAN_NUSANTARA: "makanan_nusantara",
+        }
+        if tok.type in nusantara_v7:
+            func = nusantara_v7[tok.type]
+            self._advance()
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                self._match(TokenType.RPAREN)
+            return ASTNode(type=NodeType.NUKE_DATA_V7, data={"func": func}, line=tok.line)
+
+        # V7: Math advanced functions
+        math_v7 = {
+            TokenType.LOGARITMA: "logaritma",
+            TokenType.SIN: "sin",
+            TokenType.COS: "cos",
+            TokenType.TAN: "tan",
+            TokenType.TAKHINGGA: "tak_hingga",
+        }
+        if tok.type in math_v7:
+            func = math_v7[tok.type]
+            self._advance()
+            if func == "tak_hingga":
+                # Constant: no args
+                return ASTNode(type=NodeType.NUKE_MATH_V7, data={"func": func}, line=tok.line)
+            # Function: needs args
+            if self.current and self.current.type == TokenType.LPAREN:
+                self._advance()
+                args = self._argument_list()
+                self._expect(TokenType.RPAREN)
+                return ASTNode(type=NodeType.NUKE_MATH_V7, data={"func": func}, line=tok.line, children=args)
+            # Used as identifier
+            return ASTNode(type=NodeType.IDENTIFIER, data={"name": tok.value}, line=tok.line)
+
+        # V7: Regex operations
+        regex_ops = {
+            TokenType.COCOK_REGULER: "cocok_reguler",
+            TokenType.CARI_REGULER: "cari_reguler",
+        }
+        if tok.type in regex_ops and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = regex_ops[tok.type]
+            self._advance()
+            self._expect(TokenType.LPAREN)
+            args = self._argument_list()
+            self._expect(TokenType.RPAREN)
+            return ASTNode(type=NodeType.REGEX_OP, data={"func": func}, line=tok.line, children=args)
+
+        # V7: File operations as expressions
+        file_ops_expr = {
+            TokenType.BACA_FILE: "baca_file",
+            TokenType.TULIS_FILE: "tulis_file",
+        }
+        if tok.type in file_ops_expr and self._peek() and self._peek().type == TokenType.LPAREN:
+            func = file_ops_expr[tok.type]
+            self._advance()
+            self._expect(TokenType.LPAREN)
+            args = self._argument_list()
+            self._expect(TokenType.RPAREN)
+            return ASTNode(type=NodeType.FILE_OP, data={"func": func}, line=tok.line, children=args)
 
         # V5: Keywords that can also be used as identifiers (fallback)
         if tok.type in self._KEYWORDS_AS_IDENT:
