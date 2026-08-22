@@ -126,6 +126,17 @@ class NodeType(Enum):
     FILE_OP = auto()          # baca_file/tulis_file
     REGEX_OP = auto()         # cocok_reguler/cari_reguler
     TIDAK_KEYWORD = auto()    # tidak as keyword (not)
+    # V9.0.0
+    SET_LITERAL = auto()      # {a, b, c}
+    OPTIONAL_CHAIN = auto()   # obj?.attr
+    NULL_COALESCE = auto()    # x ?? default
+    ARROW_FUNC_EXPR = auto()  # (x) => x * 2
+    SPREAD_EXPR = auto()      # ...args
+    TERNARY_EXPR = auto()     # x ? a : b (improved ternary)
+    YIELD_FROM_STMT = auto()  # hasilkan_dari iterable
+    GUARD_PATTERN = auto()    # jika_pola condition : body (in match)
+    CATCH_ALL = auto()        # tangkap_semua : body
+    NAMED_CATCH = auto()      # tangkap error_name jika kondisi : body
 
 
 @dataclass
@@ -206,6 +217,11 @@ class NusaParser:
         self.tokens: list[Token] = []
         self.pos: int = 0
         self.current: Token | None = None
+        self._declared_vars: set[str] = set()  # Track declared variable names
+
+    def _declare_var(self, name: str) -> None:
+        """Register a variable as declared in the current scope."""
+        self._declared_vars.add(name)
 
     def parse(self, tokens: list[Token]) -> ASTNode:
         """
@@ -299,6 +315,24 @@ class NusaParser:
         TokenType.SENI_RUPA, TokenType.MUSIK_INDO,
         TokenType.ATLET, TokenType.MEDALI,
         TokenType.RESEP, TokenType.BUMBU, TokenType.MINUMAN, TokenType.JAJANAN,
+        # V9 keywords usable as identifiers
+        TokenType.GABUNG_SET, TokenType.IRIS_SET, TokenType.SELISIH_SET,
+        TokenType.BUAT_SET, TokenType.PILIH, TokenType.KURANGI,
+        TokenType.ISI_ULANG, TokenType.SALIN, TokenType.MUAT_ULANG,
+        TokenType.BERSIHKAN, TokenType.TAMBAH_KE, TokenType.HAPUS_DARI,
+        TokenType.CARI_INDEKS, TokenType.BALIKKAN, TokenType.GANDAKAN,
+        TokenType.ISI_DAERAH, TokenType.JUMLAH_KAN, TokenType.RATA_KAN,
+        TokenType.MAKS_KAN, TokenType.MIN_KAN, TokenType.ADA_SEMUA,
+        TokenType.ADA_SALAH, TokenType.PETA_DARI, TokenType.KUNCIDARI,
+        TokenType.NILAI_DARI, TokenType.PASANGAN,
+        TokenType.GANTI_TEKS, TokenType.POTONG_TEKS, TokenType.PANJANG_TEKS,
+        TokenType.HURUF_BESAR, TokenType.HURUF_KECIL, TokenType.TRIM_TEKS,
+        # V9 advanced keywords usable as identifiers
+        TokenType.DEKORATOR, TokenType.SETELAH_DEKO, TokenType.HASILKAN_DARI,
+        TokenType.TANGKAP_KETIKA, TokenType.TANGKAP_SEMUANYA,
+        TokenType.SEBAGAI_KUNCI, TokenType.SEBAGAI_NILAI,
+        TokenType.JIKA_POLA, TokenType.COCOK_DENGAN, TokenType.HAPUS_POLA,
+        TokenType.ASYNC, TokenType.TUNGGU_ASYNC,
     })
 
     def _expect_name(self) -> Token:
@@ -398,6 +432,11 @@ class NusaParser:
         # Function: aksi name(params): body
         if tt == TokenType.AKSI:
             return self._function_declaration()
+        # Async function: async aksi name(params): body
+        if tt == TokenType.ASYNC:
+            peek1 = self._peek()
+            if peek1 and peek1.type == TokenType.AKSI:
+                return self._async_function_declaration()
 
         # Class: bentuk Name [dari Parent]: body
         if tt == TokenType.BENTUK:
@@ -493,6 +532,10 @@ class NusaParser:
         # Yield: hasilkan expr
         if tt == TokenType.HASILKAN:
             return self._yield_statement()
+
+        # Yield from: hasilkan_dari iterable
+        if tt == TokenType.HASILKAN_DARI:
+            return self._yield_from_statement()
 
         # Context manager: pakai expr sebagai var: body
         if tt == TokenType.PAKAI_CTX:
@@ -638,6 +681,9 @@ class NusaParser:
             self._expect(TokenType.RPAREN)
             self._expect(TokenType.ASSIGN)
             value = self._expression()
+            # Track all declared variable names
+            for n in names:
+                self._declare_var(n)
             return ASTNode(
                 type=NodeType.TUPLE_UNPACK,
                 data={"names": names},
@@ -668,6 +714,9 @@ class NusaParser:
                     children=values,
                     line=tok.line,
                 )
+            # Track all declared variable names
+            for n in names_list:
+                self._declare_var(n)
             return ASTNode(
                 type=NodeType.TUPLE_UNPACK,
                 data={"names": names_list},
@@ -684,6 +733,9 @@ class NusaParser:
 
         self._expect(TokenType.ASSIGN)
         value = self._expression()
+
+        # Track declared variable name
+        self._declare_var(name_tok.value)
 
         node = ASTNode(
             type=NodeType.VARIABLE_DECL,
@@ -734,6 +786,22 @@ class NusaParser:
         return ASTNode(
             type=NodeType.FUNCTION_DECL,
             data={"name": name_tok.value, "params": params, "is_lambda": False},
+            line=tok.line,
+            children=body,
+        )
+
+    def _async_function_declaration(self) -> ASTNode:
+        """async aksi name(params): body → async def name(params): body"""
+        tok = self._expect(TokenType.ASYNC)
+        self._expect(TokenType.AKSI)
+        name_tok = self._expect_name()
+        params = self._parameter_list()
+        self._expect(TokenType.COLON)
+        body = self._block()
+
+        return ASTNode(
+            type=NodeType.FUNCTION_DECL,
+            data={"name": name_tok.value, "params": params, "is_lambda": False, "is_async": True},
             line=tok.line,
             children=body,
         )
@@ -880,6 +948,17 @@ class NusaParser:
                 1: tampilin "satu"
                 2: tampilin "dua"
                 _: tampilin "lainnya"
+
+        With guards:
+            cocokkan x:
+                n kalo n > 0: tampilin "positif"
+                n kalo n < 0: tampilin "negatif"
+                _: tampilin "nol"
+
+        With value binding:
+            cocokkan x:
+                (a, b): tampilin a + b
+                _: tampilin "bukan tuple"
         """
         tok = self.current
         self._advance()  # consume 'cocokkan'
@@ -898,6 +977,11 @@ class NusaParser:
                 self._advance()
             else:
                 case_val = self._expression()
+            # Check for guard: pattern kalo condition
+            guard = None
+            if self.current and self.current.type == TokenType.KALO:
+                self._advance()  # consume 'kalo'
+                guard = self._expression()
             self._expect(TokenType.COLON)
             self._skip_newlines()
             # Parse case body - a single statement on the next line (may be further indented)
@@ -907,7 +991,10 @@ class NusaParser:
                 case_body = body_stmts[0] if len(body_stmts) == 1 else body_stmts
             elif self.current and self.current.type not in (TokenType.DEDENT, TokenType.EOF):
                 case_body = self._statement()
-            cases.append({"pattern": case_val, "body": case_body})
+            case_data = {"pattern": case_val, "body": case_body}
+            if guard is not None:
+                case_data["guard"] = guard
+            cases.append(case_data)
         if self.current and self.current.type == TokenType.DEDENT:
             self._advance()
         return ASTNode(
@@ -1065,7 +1152,18 @@ class NusaParser:
         return node
 
     def _try_statement(self) -> ASTNode:
-        """coba: body [tangkap var: body] [akhirnya: body]"""
+        """coba: body [tangkap var: body] [tangkap_semua: body] [akhirnya: body]
+
+        Supports multiple catch clauses:
+            coba:
+                proses_data()
+            tangkap error_tipe:
+                tampilin("Error tipe spesifik")
+            tangkap_semua:
+                tampilin("Error lainnya")
+            akhirnya:
+                bersihkan_sumber_daya()
+        """
         tok = self._expect(TokenType.COBA)
         self._expect(TokenType.COLON)
         body = self._block()
@@ -1075,20 +1173,39 @@ class NusaParser:
 
         self._skip_newlines()
 
-        # catch
-        if self.current and self.current.type == TokenType.TANGKAP:
-            self._advance()
-            catch_var = None
-            if self.current and self.current.type == TokenType.IDENTIFIER:
-                catch_var = self._advance().value
-            self._expect(TokenType.COLON)
-            catch_body = self._block()
-            catch_node = ASTNode(
-                type=NodeType.ELIF_CLAUSE,  # reuse for catch
-                data={"catch_var": catch_var},
-                children=catch_body,
-            )
-            node.add_child(catch_node)
+        # Support multiple catch clauses
+        while self.current and self.current.type in (TokenType.TANGKAP, TokenType.TANGKAP_SEMUANYA):
+            if self.current.type == TokenType.TANGKAP_SEMUANYA:
+                # Catch-all: tangkap_semua: body
+                self._advance()  # consume 'tangkap_semua'
+                self._expect(TokenType.COLON)
+                catch_body = self._block()
+                catch_node = ASTNode(
+                    type=NodeType.ELIF_CLAUSE,  # reuse for catch
+                    data={"catch_var": None, "is_catch_all": True},
+                    children=catch_body,
+                )
+                node.add_child(catch_node)
+            else:
+                # Regular catch: tangkap var [jika kondisi]: body
+                self._advance()  # consume 'tangkap'
+                catch_var = None
+                if self.current and self.current.type == TokenType.IDENTIFIER:
+                    catch_var = self._advance().value
+                # Optional condition: tangkap error jika iskoneksi
+                catch_condition = None
+                if self.current and self.current.type == TokenType.JIKA:
+                    self._advance()  # consume 'jika'
+                    catch_condition = self._expression()
+                self._expect(TokenType.COLON)
+                catch_body = self._block()
+                catch_node = ASTNode(
+                    type=NodeType.ELIF_CLAUSE,  # reuse for catch
+                    data={"catch_var": catch_var, "catch_condition": catch_condition},
+                    children=catch_body,
+                )
+                node.add_child(catch_node)
+            self._skip_newlines()
 
         self._skip_newlines()
 
@@ -1428,6 +1545,12 @@ class NusaParser:
         if value:
             node.add_child(value)
         return node
+
+    def _yield_from_statement(self) -> ASTNode:
+        """hasilkan_dari iterable → yield from iterable"""
+        tok = self._expect(TokenType.HASILKAN_DARI)
+        iterable = self._expression()
+        return ASTNode(type=NodeType.YIELD_FROM_STMT, line=tok.line, children=[iterable])
 
     # =========================================================================
     # V3 Feature: Context Manager
@@ -1879,7 +2002,7 @@ class NusaParser:
 
     def _expression(self) -> ASTNode:
         """Expression with pipe operator support (lowest precedence)."""
-        left = self._walrus_expr()
+        left = self._null_coalesce_expr()
         # Pipe operator: expr |> func(args)
         if self.current and self.current.type == TokenType.PIPE:
             self._advance()  # consume '|>'
@@ -1925,6 +2048,19 @@ class NusaParser:
                     children=[right],
                 )
             raise ParseError("Walrus operator harus diikuti nama variabel di sebelah kiri", left)
+        return left
+
+    def _null_coalesce_expr(self) -> ASTNode:
+        """Parse null coalescing: expr ?? default"""
+        left = self._walrus_expr()
+        while self.current and self.current.type == TokenType.NULL_COALESCE:
+            self._advance()  # consume '??'
+            right = self._walrus_expr()
+            left = ASTNode(
+                type=NodeType.NULL_COALESCE,
+                line=left.line,
+                children=[left, right],
+            )
         return left
 
     def _or_expr(self) -> ASTNode:
@@ -2028,6 +2164,15 @@ class NusaParser:
                 data={"operator": "bukan"},
                 children=[operand],
             )
+        # V9: 'tunggu_async' as await
+        if self.current and self.current.type == TokenType.TUNGGU_ASYNC:
+            self._advance()
+            operand = self._unary()
+            return ASTNode(
+                type=NodeType.UNARY_EXPR,
+                data={"operator": "await"},
+                children=[operand],
+            )
         return self._postfix()
 
     def _postfix(self) -> ASTNode:
@@ -2095,6 +2240,22 @@ class NusaParser:
                     attr = self._expect(TokenType.IDENTIFIER).value
                 expr = ASTNode(
                     type=NodeType.ATTRIBUTE_ACCESS,
+                    data={"attr": attr},
+                    line=expr.line,
+                    children=[expr],
+                )
+
+            # Optional chaining: obj?.attr
+            elif self.current and self.current.type == TokenType.OPTIONAL_CHAIN:
+                self._advance()  # consume '?.'
+                if self.current and self.current.type == TokenType.IDENTIFIER:
+                    attr = self._advance().value
+                elif self.current and self.current.type in _KEYWORD_ATTRS:
+                    attr = self._advance().value
+                else:
+                    raise ParseError("Diharapkan nama atribut setelah '?.'", self.current)
+                expr = ASTNode(
+                    type=NodeType.OPTIONAL_CHAIN,
                     data={"attr": attr},
                     line=expr.line,
                     children=[expr],
@@ -2284,6 +2445,12 @@ class NusaParser:
                 self._advance()
             expr = self._expression()
             return ASTNode(type=NodeType.CHECK_TYPE, line=tok.line, children=[expr])
+
+        # V9: If token is in _KEYWORDS_AS_IDENT and has been declared as a variable,
+        # treat it as an identifier (not a Nusantara data keyword)
+        if tok.type in self._KEYWORDS_AS_IDENT and tok.value in self._declared_vars:
+            self._advance()
+            return ASTNode(type=NodeType.IDENTIFIER, data={"name": tok.value}, line=tok.line)
 
         # V5: Nusantara data builtins as expressions
         nusantara_data_funcs = {
@@ -2700,9 +2867,14 @@ class NusaParser:
                     line=tok.line,
                     children=children,
                 )
-            # Not a comprehension, treat as set literal or dict with error
-            # For now, raise an error for non-comprehension set literals
-            raise ParseError("Syntax tidak valid: set literal harus menggunakan comprehension {expr untuk x dalam ...}", tok)
+            # Set literal: {expr, expr, ...}
+            elements: list[ASTNode] = [first_expr]
+            while self._match(TokenType.COMMA):
+                if self.current and self.current.type == TokenType.RBRACE:
+                    break
+                elements.append(self._expression())
+            self._expect(TokenType.RBRACE)
+            return ASTNode(type=NodeType.SET_LITERAL, children=elements, line=tok.line)
 
         # Ternary operator: kalo kondisi ? true_expr : false_expr
         if tok.type == TokenType.KALO:
@@ -2868,27 +3040,36 @@ class NusaParser:
         args: list[ASTNode] = []
 
         if self.current and self.current.type != TokenType.RPAREN:
-            args.append(self._expression())
+            # Check for keyword arg at the start
+            if self._parse_keyword_arg(args):
+                pass  # keyword arg parsed
+            else:
+                args.append(self._expression())
             while self._match(TokenType.COMMA):
                 if self.current and self.current.type == TokenType.RPAREN:
                     break
-                # Keyword arg: name=value
-                if (
-                    self.current
-                    and self.current.type == TokenType.IDENTIFIER
-                    and self._peek()
-                    and self._peek().type == TokenType.ASSIGN
-                ):
-                    name = self._advance().value
-                    self._advance()  # skip =
-                    value = self._expression()
-                    kw = ASTNode(
-                        type=NodeType.IDENTIFIER,
-                        data={"name": name, "is_keyword": True},
-                    )
-                    kw.add_child(value)
-                    args.append(kw)
-                else:
+                # Check for keyword arg
+                if not self._parse_keyword_arg(args):
                     args.append(self._expression())
 
         return args
+
+    def _parse_keyword_arg(self, args: list[ASTNode]) -> bool:
+        """Try to parse a keyword argument name=value. Returns True if parsed."""
+        if (
+            self.current
+            and self.current.type == TokenType.IDENTIFIER
+            and self._peek()
+            and self._peek().type == TokenType.ASSIGN
+        ):
+            name = self._advance().value
+            self._advance()  # skip =
+            value = self._expression()
+            kw = ASTNode(
+                type=NodeType.IDENTIFIER,
+                data={"name": name, "is_keyword": True},
+            )
+            kw.add_child(value)
+            args.append(kw)
+            return True
+        return False

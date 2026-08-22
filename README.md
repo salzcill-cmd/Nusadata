@@ -6,9 +6,9 @@
 
 ---
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/nusadata/nusadata)
+[![Version](https://img.shields.io/badge/version-9.0.0-blue.svg)](https://github.com/nusadata/nusadata)
 [![Python](https://img.shields.io/badge/python-3.12+-green.svg)](https://python.org)
-[![Tests](https://img.shields.io/badge/tests-475%2B-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-869%2B-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 ---
@@ -202,6 +202,12 @@ nusadata packages                  # Lihat semua packages
 | Chart | `gambarrin` | `gambarrin data pakai "batang"` |
 | ML | `latih` | `model.latih(X, y)` |
 | DB | `tanya` | `tanya "SELECT * FROM tabel"` |
+| Comprehension | `[x * 2 untuk x dalam data]` | List comprehension |
+| Dict Comp | `{k: v untuk x dalam data}` | Dict comprehension |
+| Set Ops | `gabung_set(a, b)` | Set union/intersection/difference |
+| Null Coalescing | `x ?? default` | Null coalescing operator |
+| Optional Chain | `obj?.attr` | Optional chaining |
+| Ternary | `kalo x > 0 ? "ya" : "tidak"` | Ternary expression |
 
 Lihat [Cheat Sheet Lengkap](docs/cheat-sheet.md) untuk daftar lengkap.
 
@@ -281,15 +287,17 @@ Source Code (.nds)
 
 | Module | Tests | Status |
 |--------|-------|--------|
-| Lexer | 76 | ✅ |
-| Parser | 81 | ✅ |
+| Lexer | 99 | ✅ |
+| Parser | 69 | ✅ |
 | Codegen | 115 | ✅ |
 | Integration | 23 | ✅ |
 | Runtime | 76 | ✅ |
 | CLI | 40 | ✅ |
 | CLI Enhancements | 23 | ✅ |
 | E2E (CSV) | 41 | ✅ |
-| **Total** | **475+** | **✅ All pass** |
+| Upgrades V1-V8.5 | 392 | ✅ |
+| **Upgrades V9.0** | **25** | **✅** |
+| **Total** | **869** | **✅ All pass** |
 
 ---
 

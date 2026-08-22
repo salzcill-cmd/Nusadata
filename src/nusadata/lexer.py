@@ -338,6 +338,71 @@ class TokenType(Enum):
     CHUNK_DATA = auto()       # chunk_data(data, size)
     SEARCH_DATA = auto()      # search_data(data, query)
 
+    # === Keyword V9.0.0 — Setara (Parity) ===
+    GABUNG_SET = auto()       # gabung_set — set union
+    IRIS_SET = auto()         # iris_set — set intersection
+    SELISIH_SET = auto()      # selisih_set — set difference
+    BUAT_SET = auto()         # buat_set — create set from list
+    PILIH = auto()            # pilih — select/map from list
+    KURANGI = auto()          # kurangi — reduce/fold
+    ISI_ULANG = auto()        # isi_ulang — reset/clear
+    SALIN = auto()            # salin — copy
+    SIMPAN_KE = auto()        # simpan_ke — save to (improved)
+    MUAT_ULANG = auto()       # muat_ulang — reload
+    BERSIHKAN = auto()        # bersihkan — clean/clear
+    TAMBAH_KE = auto()        # tambah_ke — append to
+    HAPUS_DARI = auto()       # hapus_dari — remove from
+    CARI_INDEKS = auto()      # cari_indeks — find index
+    BALIKKAN = auto()         # balikkan — reverse (improved)
+    GANDAKAN = auto()         # gandakan — duplicate
+    ISI_DAERAH = auto()       # isi_daerah — fill range
+    JUMLAH_KAN = auto()       # jumlah_kan — sum up
+    RATA_KAN = auto()         # rata_kan — average
+    MAKS_KAN = auto()         # maks_kan — max of
+    MIN_KAN = auto()          # min_kan — min of
+    ADA_SEMUA = auto()        # ada_semua — all true
+    ADA_SALAH = auto()        # ada_salah — any true
+    PETA_DARI = auto()        # peta_dari — dict from list
+    KUNCIDARI = auto()        # kunci_dari — keys from dict
+    NILAI_DARI = auto()       # nilai_dari — values from dict
+    PASANGAN = auto()         # pasangan — zip/pair
+    GABUNG_TEKS2 = auto()     # gabung_teks2 — join strings
+    PISAH_TEKS2 = auto()      # pisah_teks2 — split string
+    GANTI_TEKS = auto()       # ganti_teks — replace text
+    POTONG_TEKS = auto()      # potong_teks — substring
+    PANJANG_TEKS = auto()     # panjang_teks — string length
+    HURUF_BESAR = auto()      # huruf_besar — uppercase
+    HURUF_KECIL = auto()      # huruf_kecil — lowercase
+    TRIM_TEKS = auto()        # trim_teks — strip whitespace
+    MULAI_DENGAN2 = auto()    # mulai_dengan2 — starts with
+    AKHIRI_DENGAN2 = auto()   # akhiri_dengan2 — ends with
+    MENGANDUNG2 = auto()      # mengandung2 — contains
+
+    # === Keyword V9.0.0 — Async/Await ===
+    ASYNC = auto()            # async — async function
+    TUNGGU_ASYNC = auto()     # tunggu_async — await
+
+    # === Keyword V9.0.0 — Improved Error Handling ===
+    TANGKAP_KETIKA = auto()  # tangkap_ketika — catch when
+    TANGKAP_SEMUANYA = auto() # tangkap_semuanya — catch all
+
+    # === Keyword V9.0.0 — Decorator Improvements ===
+    DEKORATOR = auto()       # dekorator — define decorator
+    SETELAH_DEKO = auto()    # setelah_deko — after decorator
+
+    # === Keyword V9.0.0 — Yield From ===
+    HASILKAN_DARI = auto()   # hasilkan_dari — yield from
+
+    # === Keyword V9.0.0 — Comprehension Helpers ===
+    UNTUK_SETIAP = auto()     # untuk_setiap — for each in comprehension
+    SEBAGAI_KUNCI = auto()    # sebagai_kunci — as key (for sorting)
+    SEBAGAI_NILAI = auto()    # sebagai_nilai — as value
+
+    # === Keyword V9.0.0 — Improved Match/Case ===
+    JIKA_POLA = auto()        # jika_pola — if pattern matches (guard)
+    COCOK_DENGAN = auto()     # cocok_dengan — match with
+    HAPUS_POLA = auto()       # hapus_pola — catch-all pattern
+
     # === Konversi Tipe ===
     KONVERT_ANGKA = auto()      # angka()
     KONVERT_TEKS = auto()       # teks()
@@ -395,6 +460,10 @@ class TokenType(Enum):
     QUESTION = auto()       # ? (ternary operator)
     COLON_EQ = auto()       # := (walrus operator)
     AT = auto()             # @ (decorator)
+    OPTIONAL_CHAIN = auto() # ?. (optional chaining)
+    NULL_COALESCE = auto()  # ?? (null coalescing)
+    SPREAD = auto()         # ... (spread/unpack)
+    ARROW_FUNC = auto()     # => (arrow function)
 
     # === Struktur ===
     NEWLINE = auto()        # \n
@@ -696,6 +765,55 @@ _KEYWORDS: dict[str, TokenType] = {
     "enumerate_data": TokenType.ENUMERATE_DATA,
     "chunk_data": TokenType.CHUNK_DATA,
     "search_data": TokenType.SEARCH_DATA,
+    # === Keyword V9.0.0 — Setara (Parity) ===
+    "gabung_set": TokenType.GABUNG_SET,
+    "iris_set": TokenType.IRIS_SET,
+    "selisih_set": TokenType.SELISIH_SET,
+    "buat_set": TokenType.BUAT_SET,
+    "pilih": TokenType.PILIH,
+    "kurangi": TokenType.KURANGI,
+    "isi_ulang": TokenType.ISI_ULANG,
+    "salin": TokenType.SALIN,
+    "muat_ulang": TokenType.MUAT_ULANG,
+    "bersihkan": TokenType.BERSIHKAN,
+    "tambah_ke": TokenType.TAMBAH_KE,
+    "hapus_dari": TokenType.HAPUS_DARI,
+    "cari_indeks": TokenType.CARI_INDEKS,
+    "balikkan": TokenType.BALIKKAN,
+    "gandakan": TokenType.GANDAKAN,
+    "isi_daerah": TokenType.ISI_DAERAH,
+    "jumlah_kan": TokenType.JUMLAH_KAN,
+    "rata_kan": TokenType.RATA_KAN,
+    "maks_kan": TokenType.MAKS_KAN,
+    "min_kan": TokenType.MIN_KAN,
+    "ada_semua": TokenType.ADA_SEMUA,
+    "ada_salah": TokenType.ADA_SALAH,
+    "peta_dari": TokenType.PETA_DARI,
+    "kunci_dari": TokenType.KUNCIDARI,
+    "nilai_dari": TokenType.NILAI_DARI,
+    "pasangan": TokenType.PASANGAN,
+    "ganti_teks": TokenType.GANTI_TEKS,
+    "potong_teks": TokenType.POTONG_TEKS,
+    "panjang_teks": TokenType.PANJANG_TEKS,
+    "huruf_besar": TokenType.HURUF_BESAR,
+    "huruf_kecil": TokenType.HURUF_KECIL,
+    "trim_teks": TokenType.TRIM_TEKS,
+    "mulai_dengan2": TokenType.MULAI_DENGAN2,
+    "akhiri_dengan2": TokenType.AKHIRI_DENGAN2,
+    "mengandung2": TokenType.MENGANDUNG2,
+    "async": TokenType.ASYNC,
+    "tunggu_async": TokenType.TUNGGU_ASYNC,
+    "untuk_setiap": TokenType.UNTUK_SETIAP,
+    "tangkap_ketika": TokenType.TANGKAP_KETIKA,
+    "tangkap_semua": TokenType.TANGKAP_SEMUANYA,
+    "dekorator": TokenType.DEKORATOR,
+    "setelah_deko": TokenType.SETELAH_DEKO,
+    "hasilkan_dari": TokenType.HASILKAN_DARI,
+    "sebagai_kunci": TokenType.SEBAGAI_KUNCI,
+    "sebagai_nilai": TokenType.SEBAGAI_NILAI,
+    "jika_pola": TokenType.JIKA_POLA,
+    "cocok_dengan": TokenType.COCOK_DENGAN,
+    "hapus_pola": TokenType.HAPUS_POLA,
 }
 
 
@@ -1046,9 +1164,16 @@ class NusaLexer:
     ) -> tuple[Token, int]:
         """Read operator or delimiter token."""
         ch = content[start]
-        remaining = content[start:]
+        remaining = content[start:]        # Three-character operators first
+        three_char = remaining[:3] if len(remaining) >= 3 else ""
+        three_char_map: dict[str, TokenType] = {
+            "...": TokenType.SPREAD,
+            "**=": TokenType.POWER_EQ,
+        }
+        if three_char in three_char_map:
+            return Token(three_char_map[three_char], three_char, line, col), 3
 
-        # Two-character operators first
+        # Two-character operators
         two_char = remaining[:2] if len(remaining) >= 2 else ""
 
         op_map: dict[str, TokenType] = {
@@ -1058,7 +1183,6 @@ class NusaLexer:
             "*=": TokenType.STAR_EQ,
             "/=": TokenType.SLASH_EQ,
             "%=": TokenType.PERCENT_EQ,
-            "**=": TokenType.POWER_EQ,
             "==": TokenType.EQ,
             "!=": TokenType.NEQ,
             ">=": TokenType.GTE,
@@ -1066,6 +1190,9 @@ class NusaLexer:
             "->": TokenType.ARROW,
             ":=": TokenType.COLON_EQ,
             "|>": TokenType.PIPE,
+            "?.": TokenType.OPTIONAL_CHAIN,
+            "??": TokenType.NULL_COALESCE,
+            "=>": TokenType.ARROW_FUNC,
         }
 
         if two_char in op_map:
@@ -1093,6 +1220,9 @@ class NusaLexer:
             "?": TokenType.QUESTION,
             "@": TokenType.AT,
         }
+
+
+
 
         if ch in single_map:
             return Token(single_map[ch], ch, line, col), 1

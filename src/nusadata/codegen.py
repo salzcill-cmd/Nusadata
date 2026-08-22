@@ -41,7 +41,26 @@ BUILTIN_FUNCTIONS: dict[str, str] = {
     "daftar": "list",
     "sekarang": "__import__('datetime').datetime.now",
     "format_rupiah": "__format_rupiah",
+    # V9.0.0 Collection helpers
+    "jumlah_kan": "sum",
+    "maks_kan": "max",
+    "min_kan": "min",
+    "ada_semua": "all",
+    "ada_salah": "any",
+    "buat_set": "set",
 }
+
+# V9.0.0: Functions that need special code generation
+_V9_SPECIAL_FUNCS = frozenset({
+    "gabung_set", "iris_set", "selisih_set",
+    "pilih", "kurangi",
+    "rata_kan", "peta_dari", "kunci_dari", "nilai_dari", "pasangan",
+    "ganti_teks", "potong_teks", "panjang_teks",
+    "huruf_besar", "huruf_kecil", "trim_teks",
+    "mulai_dengan2", "akhiri_dengan2", "mengandung2",
+    "isi_ulang", "salin", "tambah_ke", "hapus_dari",
+    "cari_indeks", "balikkan", "gandakan",
+})
 
 # DataFrame method mapping: NUSADATA → Pandas
 DF_METHODS: dict[str, str] = {
@@ -310,6 +329,14 @@ class CodeGenerator:
             NodeType.NUKE_MATH_V7: self._gen_math_v7,
             NodeType.FILE_OP: self._gen_file_op,
             NodeType.REGEX_OP: self._gen_regex_op,
+            # V9.0.0
+            NodeType.OPTIONAL_CHAIN: self._gen_optional_chain,
+            NodeType.NULL_COALESCE: self._gen_null_coalesce,
+            NodeType.SET_LITERAL: self._gen_set_literal,
+            NodeType.ARROW_FUNC_EXPR: self._gen_arrow_func,
+            NodeType.SPREAD_EXPR: self._gen_spread,
+            NodeType.TERNARY_EXPR: self._gen_ternary,
+            NodeType.YIELD_FROM_STMT: self._gen_yield_from,
         }
 
         generator = generators.get(node.type)
@@ -414,13 +441,17 @@ class CodeGenerator:
 
         body = "\n".join(body_lines) if body_lines else f"{self._indent()}    pass"
 
+        # Check if async
+        is_async = node.data.get("is_async", False)
+        func_keyword = "async def" if is_async else "def"
+
         # Generate decorators
         prefix = ""
         for deco in decorators:
             deco_code = self._generate_node(deco)
             prefix += f"{self._indent()}@{deco_code}\n"
 
-        return f"{prefix}{self._indent()}def {name}({param_str}):\n{body}"
+        return f"{prefix}{self._indent()}{func_keyword} {name}({param_str}):\n{body}"
 
     def _gen_class_decl(self, node: ASTNode) -> str:
         """bentuk Name [dari Parent]: body → class Name(Parent): body"""
@@ -617,11 +648,13 @@ class CodeGenerator:
         return f"({left} {python_op} {right})"
 
     def _gen_unary_expr(self, node: ASTNode) -> str:
-        """-operand or bukan operand"""
+        """-operand, bukan operand, atau await operand"""
         operator = node.data["operator"]
         operand = self._generate_node(node.children[0])
         if operator == "bukan":
             return f"not {operand}"
+        if operator == "await":
+            return f"await {operand}"
         return f"({operator}{operand})"
 
     def _gen_literal(self, node: ASTNode) -> str:
@@ -656,20 +689,96 @@ class CodeGenerator:
         """Function call with built-in mapping."""
         name = node.data["name"]
 
-        args = [self._generate_node(child) for child in node.children]
-        arg_str = ", ".join(args)
+        # Generate arguments, handling keyword args properly
+        arg_parts = []
+        for child in node.children:
+            if (
+                child.type == NodeType.IDENTIFIER
+                and child.data.get("is_keyword")
+                and child.children
+            ):
+                # Keyword argument: name=value
+                kw_name = child.data["name"]
+                kw_value = self._generate_node(child.children[0])
+                arg_parts.append(f"{kw_name}={kw_value}")
+            else:
+                arg_parts.append(self._generate_node(child))
+        arg_str = ", ".join(arg_parts)
 
         # Map NUSADATA built-ins to Python
         python_name = BUILTIN_FUNCTIONS.get(name, name)
 
         # Special: print with separator support
         if name in ("tampilin", "print"):
-            if len(args) == 1:
+            if len(arg_parts) == 1:
                 return f"{self._indent()}print({arg_str})"
             # Multiple args → join with space
             return f"{self._indent()}print({arg_str}, sep=' ')"
 
+        # V9.0.0 special functions
+        if name in _V9_SPECIAL_FUNCS:
+            return self._gen_v9_function(name, arg_parts)
+
         return f"{python_name}({arg_str})"
+
+    def _gen_v9_function(self, name: str, args: list[str]) -> str:
+        """Generate code for V9.0.0 special functions."""
+        if name == "gabung_set":
+            return f"{self._indent()}({args[0]} | {args[1]})" if len(args) == 2 else f"{self._indent()}set().union(*{args[0]})"
+        if name == "iris_set":
+            return f"{self._indent()}({args[0]} & {args[1]})" if len(args) == 2 else f"{self._indent()}set().intersection(*{args[0]})"
+        if name == "selisih_set":
+            return f"{self._indent()}({args[0]} - {args[1]})" if len(args) == 2 else f"{self._indent()}set().difference(*{args[0]})"
+        if name == "pilih":
+            return f"{self._indent()}list(map({args[1]}, {args[0]}))" if len(args) == 2 else f"{self._indent()}list(map({args[1]}, {args[0]}))"
+        if name == "kurangi":
+            init = args[2] if len(args) > 2 else "0"
+            return f"{self._indent()}__import__('functools').reduce({args[1]}, {args[0]}, {init})"
+        if name == "rata_kan":
+            return f"{self._indent()}(sum({args[0]}) / len({args[0]}))" if len(args) == 1 else f"{self._indent()}sum({args[0]}) / len({args[0]})"
+        if name == "peta_dari":
+            return f"{self._indent()}dict(zip({args[0]}, {args[1]}))" if len(args) == 2 else f"{self._indent()}dict({args[0]})"
+        if name == "kunci_dari":
+            return f"{self._indent()}list({args[0]}.keys())"
+        if name == "nilai_dari":
+            return f"{self._indent()}list({args[0]}.values())"
+        if name == "pasangan":
+            return f"{self._indent()}list(zip({args[0]}, {args[1]}))"
+        if name == "ganti_teks":
+            return f"{self._indent()}{args[0]}.replace({args[1]}, {args[2]})"
+        if name == "potong_teks":
+            return f"{self._indent()}{args[0]}[{args[1]}:{args[2] if len(args) > 2 else ''}]"
+        if name == "panjang_teks":
+            return f"{self._indent()}len({args[0]})"
+        if name == "huruf_besar":
+            return f"{self._indent()}{args[0]}.upper()"
+        if name == "huruf_kecil":
+            return f"{self._indent()}{args[0]}.lower()"
+        if name == "trim_teks":
+            return f"{self._indent()}{args[0]}.strip()"
+        if name == "mulai_dengan2":
+            return f"{self._indent()}{args[0]}.startswith({args[1]})"
+        if name == "akhiri_dengan2":
+            return f"{self._indent()}{args[0]}.endswith({args[1]})"
+        if name == "mengandung2":
+            return f"{self._indent()}{args[1]} in {args[0]}"
+        if name == "isi_ulang":
+            return f"{self._indent()}({args[0]}.clear(), {args[0]})[-1]"
+        if name == "salin":
+            return f"{self._indent()}{args[0]}.copy()"
+        if name == "tambah_ke":
+            return f"{self._indent()}({args[0]}.append({args[1]}), {args[0]})[-1]"
+        if name == "hapus_dari":
+            return f"{self._indent()}({args[0]}.remove({args[1]}), {args[0]})[-1]"
+        if name == "cari_indeks":
+            return f"{self._indent()}{args[0]}.index({args[1]})"
+        if name == "balikkan":
+            return f"{self._indent()}list(reversed({args[0]}))"
+        if name == "gandakan":
+            return f"{self._indent()}{args[0]} * {args[1]}"
+        # Fallback
+        arg_str = ", ".join(args)
+        return f"{self._indent()}{name}({arg_str})"
 
     def _gen_method_call(self, node: ASTNode) -> str:
         """obj.method(args) → obj.method(args) with mapping."""
@@ -880,7 +989,7 @@ class CodeGenerator:
 
     def _gen_match_case(self, node: ASTNode) -> str:
         # cocokkan x: case1: ... case2: ...
-        # -> match x:\n    case v1: ...\n    case v2: ...
+        # -> match x:\n    case v1 if guard: ...\n    case v2: ...
         subject = self._generate_node(node.children[0])
         cases = node.data.get("cases", [])
         cur_indent = self._indent()
@@ -888,10 +997,16 @@ class CodeGenerator:
         for case in cases:
             pattern = case["pattern"]
             body_stmts = case["body"]
+            guard = case.get("guard")
             pattern_val = self._generate_node(pattern)
             case_indent = cur_indent + "    "
             body_indent = case_indent + "    "
-            lines.append(f"{case_indent}case {pattern_val}:")
+            # Add guard if present
+            if guard is not None:
+                guard_val = self._generate_node(guard)
+                lines.append(f"{case_indent}case {pattern_val} if {guard_val}:")
+            else:
+                lines.append(f"{case_indent}case {pattern_val}:")
             if isinstance(body_stmts, list):
                 for stmt in body_stmts:
                     body_code = self._generate_node(stmt)
@@ -991,17 +1106,17 @@ class CodeGenerator:
         return "\n".join(lines)
 
     def _gen_try_stmt(self, node: ASTNode) -> str:
-        """coba: body → try: body"""
+        """coba: body → try: body (with multiple catch support)"""
         lines = [f"{self._indent()}try:"]
 
         self._indent_level += 1
         body_started = False
-        catch_clause = None
+        catch_clauses = []
         finally_clause = None
 
         for child in node.children:
             if child.type == NodeType.ELIF_CLAUSE:
-                catch_clause = child
+                catch_clauses.append(child)
             elif child.type == NodeType.ELSE_CLAUSE:
                 finally_clause = child
             else:
@@ -1014,10 +1129,26 @@ class CodeGenerator:
             lines.append(f"{self._indent()}pass")
         self._indent_level -= 1
 
-        # Catch clause
-        if catch_clause:
+        # Multiple catch clauses
+        for catch_clause in catch_clauses:
             catch_var = catch_clause.data.get("catch_var", "e")
-            lines.append(f"{self._indent()}except Exception as {catch_var}:")
+            is_catch_all = catch_clause.data.get("is_catch_all", False)
+            catch_condition = catch_clause.data.get("catch_condition")
+
+            if is_catch_all:
+                # Catch-all: except:
+                lines.append(f"{self._indent()}except:")
+            elif catch_condition:
+                # Conditional catch: except ExceptionType as e if condition
+                cond_code = self._generate_node(catch_condition)
+                lines.append(f"{self._indent()}except Exception as {catch_var}:")
+                self._indent_level += 1
+                lines.append(f"{self._indent()}if not ({cond_code}): raise")
+                self._indent_level -= 1
+            else:
+                # Regular catch: except ExceptionType as e
+                lines.append(f"{self._indent()}except Exception as {catch_var}:")
+
             self._indent_level += 1
             catch_started = False
             for child in catch_clause.children:
@@ -1189,6 +1320,11 @@ class CodeGenerator:
             value = self._generate_node(node.children[0])
             return f"{self._indent()}yield {value}"
         return f"{self._indent()}yield"
+
+    def _gen_yield_from(self, node: ASTNode) -> str:
+        """hasilkan_dari iterable → yield from iterable"""
+        iterable = self._generate_node(node.children[0]) if node.children else "[]"
+        return f"{self._indent()}yield from {iterable}"
 
     def _gen_context_manager(self, node: ASTNode) -> str:
         """pakai expr sebagai var: body → with expr as var: body"""
@@ -1963,6 +2099,39 @@ class CodeGenerator:
         if func == "cari_reguler" and len(args) == 2:
             return f"re.findall({args[1]}, {args[0]})"
         return f"{func}({', '.join(args)})"
+
+    # =========================================================================
+    # V9.0.0 Code Generators
+    # =========================================================================
+
+    def _gen_optional_chain(self, node: ASTNode) -> str:
+        """obj?.attr → obj.get('attr') if dict, else getattr(obj, 'attr', None)"""
+        obj = self._generate_node(node.children[0])
+        attr = node.data["attr"]
+        return f"({obj}.get('{attr}') if isinstance({obj}, dict) else getattr({obj}, '{attr}', None))"
+
+    def _gen_null_coalesce(self, node: ASTNode) -> str:
+        """x ?? default → x if x is not None else default"""
+        left = self._generate_node(node.children[0])
+        right = self._generate_node(node.children[1])
+        return f"({left} if {left} is not None else {right})"
+
+    def _gen_set_literal(self, node: ASTNode) -> str:
+        """{a, b, c} → {a, b, c}"""
+        elements = [self._generate_node(c) for c in node.children]
+        return "{" + ", ".join(elements) + "}"
+
+    def _gen_arrow_func(self, node: ASTNode) -> str:
+        """(x) => x * 2 → lambda x: x * 2"""
+        params = node.data.get("params", [])
+        param_str = ", ".join(p["name"] if isinstance(p, dict) else str(p) for p in params)
+        body = self._generate_node(node.children[0]) if node.children else "None"
+        return f"lambda {param_str}: {body}"
+
+    def _gen_spread(self, node: ASTNode) -> str:
+        """...args → *args"""
+        expr = self._generate_node(node.children[0]) if node.children else ""
+        return f"*{expr}"
 
     # =========================================================================
     # Helper: terbilang function

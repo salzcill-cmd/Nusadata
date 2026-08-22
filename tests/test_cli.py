@@ -94,7 +94,7 @@ class TestVersi:
     def test_versi(self, runner):
         result = runner.invoke(cli, ["versi"])
         assert result.exit_code == 0
-        assert "4.0.0" in result.output
+        assert "9.0.0" in result.output
 
 
 # =============================================================================

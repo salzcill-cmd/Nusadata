@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nusadata"
-version = "1.0.0"
+version = "9.0.0"
 description = "Bahasa Pemrograman Data Nusantara — Bicara soal Data, Pakai Bahasa Kita Sendiri"
 readme = "README.md"
 license = "MIT"
