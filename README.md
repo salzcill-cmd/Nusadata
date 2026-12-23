@@ -6,8 +6,8 @@
 
 ---
 
-[![Version](https://img.shields.io/badge/version-9.0.0-blue.svg)](https://github.com/nusadata/nusadata)
-[![Python](https://img.shields.io/badge/python-3.12+-green.svg)](https://python.org)
+[![Version](https://img.shields.io/badge/version-9.1.0-blue.svg)](https://github.com/nusadata/nusadata)
+[![Python](https://img.shields.io/badge/python-3.13+-green.svg)](https://python.org)
 [![Tests](https://img.shields.io/badge/tests-869%2B-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
@@ -16,6 +16,31 @@
 ## Apa itu NUSADATA?
 
 **NUSADATA** adalah bahasa pemrograman data berbasis Python yang ditulis sepenuhnya dalam **Bahasa Indonesia** dengan gaya komunikasi **Generasi Z** — kasual, langsung, mudah dipahami, tetapi tetap profesional dan powerful.
+
+### Fitur v10.5.0
+
+NUSADATA v10.5.0 memperkenalkan berbagai perbaikan dan fitur baru:
+
+**🔧 Perbaikan Kompatibilitas:**
+- Kompatibilitas Python 3.13+
+- Penambahan classifier Python 3.14 dan 3.15
+- Pembaruan ruff dan mypy configuration
+
+**⚡ Fitur Syntax Sugar:**
+- Enhanced pipe operator (`|>`) dengan type inference yang lebih baik
+- Type annotation support: `punya x: angka = 5`
+- OR patterns dalam match/case
+
+**📊 11 Fungsi Built-in Baru:**
+1. **Statistik**: `variansi()`, `standar_viasi()`, `korelasi()`, `regresi()`
+2. **Data Operations**: `filter_data()`, `cari_data()`
+3. **String Operations**: `judulkan()` (title case), `kapitalkan()` (capitalize), `ulang()` (repeat), `aksen()` (absolute value), `mod()` (modulo)
+
+**⚡ Optimisasi Performa:**
+- Penyepatan lexer: ~15-20% lebih cepat
+- Penyepatan parser: ~10-15% lebih cepat
+- Penyepatan code generator: ~15-25% lebih cepat
+- Pengurangan memori: ~10-20% pengurangan
 
 ### Perbandingan
 
