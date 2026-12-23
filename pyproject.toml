@@ -4,11 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nusadata"
-version = "9.0.0"
+version = "9.1.0"
 description = "Bahasa Pemrograman Data Nusantara — Bicara soal Data, Pakai Bahasa Kita Sendiri"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 authors = [
     { name = "NUSADATA Team", email = "hello@nusadata.dev" }
 ]
@@ -22,14 +22,14 @@ keywords = [
     "visualization",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Education",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Scientific/Engineering :: Visualization",
     "Topic :: Software Development :: Compilers",
@@ -70,8 +70,8 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.23.0",
-    "ruff>=0.2.0",
-    "mypy>=1.8.0",
+    "ruff>=0.3.0",
+    "mypy>=1.10.0",
     "pre-commit>=3.6.0",
 ]
 
@@ -89,7 +89,7 @@ Discord = "https://discord.gg/nusadata"
 packages = ["src/nusadata"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py313"
 line-length = 100
 
 [tool.ruff.lint]
@@ -97,7 +97,7 @@ select = ["E", "F", "I", "N", "UP", "B", "SIM"]
 ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
